@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-time-theme="day">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>白玫瑰 · 专升本倒计时</title>
+<meta name="theme-color" content="#07090d" id="metaThemeColor">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="升本倒计时">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="prefetch" href="sw.js" as="script">
+<style>
+:root{
+  --bg-base:#07090d;
+  --bg-surface:rgba(255,255,255,.024);
+  --bg-surface-hover:rgba(255,255,255,.046);
+  --hairline:rgba(255,255,255,.055);
+  --hairline-strong:rgba(255,255,255,.11);
+  --ink:#eef1f5;
+  --ink-2:#c4cad3;
+  --muted:#78818e;
+  --gold:#d8c08f;
+  --gold-soft:rgba(216,192,143,.18);
+  --gold-deep:#b0925a;
+  --glow-a:rgba(145,158,175,.10);
+  --glow-b:rgba(208,182,132,.08);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Monaco,Consolas,monospace;
+  --serif:Georgia,"Times New Roman","Songti SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+}
+html[data-time-theme="dawn"]{
+  --bg-base:#070a0e;
+  --glow-a:rgba(128,166,188,.12);
+  --glow-b:rgba(198,178,138,.06);
+}
+html[data-time-theme="day"]{
+  --bg-base:#07090d;
+  --glow-a:rgba(148,160,178,.09);
+  --glow-b:rgba(208,182,132,.08);
+}
+html[data-time-theme="dusk"]{
+  --bg-base:#08090c;
+  --glow-a:rgba(214,162,102,.12);
+  --glow-b:rgba(130,142,162,.07);
+}
+html[data-time-theme="night"]{
+  --bg-base:#000000;
+  --bg-surface:rgba(255,255,255,.02);
+  --glow-a:rgba(190,155,100,.038);
+  --glow-b:rgba(90,105,125,.024);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  min-height:100vh;
+  padding:22px 18px 34px;
+  background:
+    radial-gradient(circle at 18% 10%,var(--glow-a),transparent 36%),
+    radial-gradient(circle at 82% 16%,var(--glow-b),transparent 32%),
+    var(--bg-base);
+  overflow-x:hidden;
+  overscroll-behavior:none;
+  transition:background-color .6s ease
+}
+
+.wrap{max-width:960px;margin:auto}
+header{text-align:center;margin-bottom:18px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 13px;
+  border:1px solid var(--hairline-strong);border-radius:999px;
+  background:rgba(255,255,255,.03);
+  color:#9ea7b4;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase
+}
+.badge:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(216,192,143,.5)}
+header h1{margin-top:11px;font-size:25px;font-weight:500;letter-spacing:-.5px}
+header h1 span{color:var(--gold);font-family:var(--serif);font-weight:400}
+header p{margin-top:6px;font-size:11.5px;color:var(--muted);letter-spacing:.4px}
+
+.stage{display:flex;justify-content:center}
+.phone{
+  position:relative;width:390px;height:844px;padding:7px;
+  border:1px solid rgba(255,255,255,.09);border-radius:46px;
+  background:#0a0c10;
+  box-shadow:0 36px 90px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.05);
+  transition:width .4s cubic-bezier(.22,1,.36,1),height .4s cubic-bezier(.22,1,.36,1),border-radius .4s
+}
+.phone.standby-frame{width:min(840px,94vw);height:410px;border-radius:36px}
+.notch{
+  position:absolute;z-index:30;top:7px;left:50%;transform:translateX(-50%);
+  width:112px;height:22px;border-radius:0 0 16px 16px;background:#050608;
+  transition:opacity .25s
+}
+.phone.standby-frame .notch{opacity:0;pointer-events:none}
+
+.screen{
+  position:relative;height:100%;border-radius:39px;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 18%,var(--glow-a),transparent 48%),
+    radial-gradient(circle at 82% 42%,var(--glow-b),transparent 42%),
+    var(--bg-base);
+  transition:background-color .6s ease
+}
+.phone.standby-frame .screen{border-radius:29px}
+
+/* Static SVG film grain overlay (opacity 0.03, eliminates dark banding) */
+.film-grain{
+  position:absolute;inset:0;z-index:55;pointer-events:none;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat:repeat
+}
+
+.scroll{
+  position:relative;z-index:2;height:100%;overflow-y:auto;scrollbar-width:none;
+  padding:0 0 calc(122px + env(safe-area-inset-bottom))
+}
+.scroll::-webkit-scrollbar{display:none}
+
+/* Full-bleed borderless Hero */
+.hero{
+  position:relative;width:100%;height:390px;overflow:hidden;isolation:isolate
+}
+#roseCanvas{
+  position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;
+  touch-action:none;cursor:grab
+}
+#roseCanvas:active{cursor:grabbing}
+.rose-loading{
+  position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+  padding-bottom:70px;color:rgba(218,224,232,.48);
+  font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;pointer-events:none
+}
+.rose-loading.hide{display:none}
+
+/* Seamless vertical gradient mask melting hero into background */
+.hero-fade{
+  position:absolute;left:0;right:0;bottom:0;height:60%;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(7,9,13,0) 0%,
+    rgba(7,9,13,.38) 38%,
+    var(--bg-base) 96%
+  )
+}
+html[data-time-theme="night"] .hero-fade{
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.45) 40%,#000000 96%)
+}
+
+.hero-top{
+  position:absolute;z-index:6;top:0;left:0;right:0;
+  padding:34px 16px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none
+}
+.mono-tag{
+  font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(216,222,230,.56);line-height:1.3
+}
+.date-pill-wrap{position:relative;display:inline-flex;align-items:center;pointer-events:auto}
+.date-pill{
+  pointer-events:none;display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:999px;
+  border:1px solid var(--hairline-strong);
+  background:rgba(10,12,16,.46);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  color:var(--gold);font-family:var(--mono);font-size:9.5px;letter-spacing:.12em
+}
+.date-pill:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.date-picker{
+  position:absolute;inset:0;z-index:2;width:100%;height:100%;
+  opacity:0;pointer-events:auto;cursor:pointer;border:0;background:transparent;
+  -webkit-appearance:none;appearance:none
+}
+
+.hero-actions{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.ctrl-btn{
+  width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;border:1px solid var(--hairline-strong);
+  background:rgba(10,12,16,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  color:rgba(226,232,240,.78);font-size:11px;cursor:pointer;font-family:inherit;
+  transition:border-color .2s,color .2s,transform .15s,background .2s
+}
+.ctrl-btn:hover{border-color:rgba(216,192,143,.4);color:var(--gold)}
+.ctrl-btn:active{transform:scale(.92)}
+
+/* Borderless floating precision countdown */
+.countdown-float{
+  position:absolute;z-index:5;left:18px;right:18px;bottom:8px;pointer-events:none
+}
+.cd-kicker{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:9px;letter-spacing:.19em;text-transform:uppercase;
+  color:rgba(200,208,220,.54);margin-bottom:4px
+}
+.cd-kicker b{color:var(--gold);font-weight:500}
+.cd-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cd-days{display:flex;align-items:baseline;gap:7px}
+.cd-num{
+  font-family:var(--serif);font-size:60px;font-weight:300;line-height:.95;
+  letter-spacing:-2px;color:#f5f2eb;font-variant-numeric:tabular-nums
+}
+.cd-unit{
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold)
+}
+
+/* Mechanical watch rolling H:M:S */
+.mech-time{
+  display:inline-flex;align-items:baseline;gap:2px;
+  font-family:var(--mono);font-size:16px;font-weight:400;color:rgba(234,238,244,.88);
+  font-variant-numeric:tabular-nums
+}
+.digit-slot{
+  display:inline-block;height:1.25em;line-height:1.25em;width:.66em;
+  overflow:hidden;vertical-align:bottom;text-align:center
+}
+.digit-reel{
+  display:flex;flex-direction:column;
+  transition:transform .42s cubic-bezier(.22,1,.36,1);
+  will-change:transform
+}
+.digit-reel span{display:block;height:1.25em;line-height:1.25em}
+.mech-sep{color:rgba(216,192,143,.45);margin:0 2px;font-size:13px}
+.mech-unit{font-size:8.5px;color:var(--muted);margin:0 4px 0 1px;letter-spacing:.08em}
+
+/* Vernier Tick Bar (游标刻度阵) */
+.vernier-wrap{margin-top:12px}
+.vernier-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px
+}
+.vernier-meta b{color:var(--gold);font-weight:500}
+.tick-bar{
+  display:flex;align-items:flex-end;justify-content:space-between;height:12px;gap:2px
+}
+.tick-bar i{
+  display:block;width:1.5px;height:6px;border-radius:1px;
+  background:rgba(255,255,255,.11);transition:background .3s,height .3s,box-shadow .3s
+}
+.tick-bar i.major{height:9px}
+.tick-bar i.filled{background:rgba(216,192,143,.78)}
+.tick-bar i.cursor{height:12px;background:#f3dfba;box-shadow:0 0 8px rgba(216,192,143,.65)}
+
+/* Main content below seamless hero */
+.content{padding:14px 18px 0}
+
+.greet-block{padding-bottom:14px;border-bottom:1px solid var(--hairline)}
+.greet-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.greet-title{font-size:19px;font-weight:500;letter-spacing:-.4px;color:var(--ink)}
+.greet-date{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--muted)}
+
+.quote-line{
+  display:flex;align-items:flex-start;gap:7px;margin-top:9px;cursor:pointer;user-select:none
+}
+.quote-mark{color:var(--gold);font-family:var(--serif);font-size:16px;line-height:1.15;flex-shrink:0}
+.quote-text{
+  flex:1;min-width:0;font-size:12px;line-height:1.58;color:var(--ink-2);
+  white-space:normal;word-break:break-word;
+  transition:opacity .22s ease,transform .22s ease
+}
+.quote-text.fading{opacity:0;transform:translateY(2px)}
+.quote-hint{color:var(--muted);font-size:11px;margin-top:2px;flex-shrink:0;opacity:.65}
+
+/* Task section (restraint: dark surface + 1px hairline) */
+.task-section{margin-top:16px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sec-title{font-size:15px;font-weight:500;letter-spacing:-.2px}
+.sec-sub{margin-top:2px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--muted)}
+.task-vernier-box{width:128px;flex-shrink:0}
+.task-vernier-box .vernier-meta{margin-bottom:4px;justify-content:flex-end;gap:6px}
+.task-vernier-box .tick-bar{height:9px}
+.task-vernier-box .tick-bar i{height:5px}
+.task-vernier-box .tick-bar i.major{height:7px}
+.task-vernier-box .tick-bar i.cursor{height:9px}
+
+.date-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 8px;margin-bottom:12px;border-radius:12px;
+  background:var(--bg-surface);border:1px solid var(--hairline)
+}
+.nav-arrow{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;border:1px solid transparent;background:transparent;
+  color:var(--gold);font-size:18px;cursor:pointer;transition:background .18s,border-color .18s
+}
+.nav-arrow:hover{background:rgba(255,255,255,.04);border-color:var(--hairline)}
+.date-center{text-align:center;cursor:pointer}
+.date-center b{display:block;font-size:12px;font-weight:500;color:var(--ink)}
+.date-center span{display:block;margin-top:1px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted)}
+
+.task-list{display:flex;flex-direction:column;gap:7px}
+.task-card{
+  position:relative;display:flex;align-items:center;min-height:54px;
+  padding:11px 11px 11px 14px;border-radius:12px;
+  background:var(--bg-surface);border:1px solid var(--hairline);
+  cursor:pointer;overflow:hidden;
+  transition:background .2s,border-color .2s,opacity .3s,transform .16s
+}
+.task-card:before{
+  content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:0 2px 2px 0;
+  background:var(--card-accent,rgba(255,255,255,.12))
+}
+.task-card:hover{background:var(--bg-surface-hover);border-color:var(--hairline-strong)}
+.task-card:active{transform:scale(.99)}
+.task-card.done{opacity:.46;background:rgba(255,255,255,.014)}
+
+.tk{
+  width:19px;height:19px;margin-right:11px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;border:1px solid rgba(255,255,255,.24);
+  background:transparent;color:#120f09;font-size:10.5px;font-weight:700;
+  transition:border-color .24s,background .24s,box-shadow .24s
+}
+.task-card.done .tk,.task-card.completing .tk{
+  border-color:var(--gold);background:var(--gold);
+  box-shadow:0 0 12px rgba(216,192,143,.28)
+}
+
+.task-body{flex:1;min-width:0}
+.task-meta{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.task-subj{
+  font-family:var(--mono);font-size:9px;letter-spacing:.08em;
+  color:var(--card-accent,var(--gold));opacity:.9
+}
+.tt{font-size:13px;line-height:1.45;color:var(--ink-2);word-break:break-word}
+/* Left-to-right animated strikethrough sweep */
+.tt-text{
+  display:inline;
+  background-image:linear-gradient(currentColor,currentColor);
+  background-position:0 54%;
+  background-repeat:no-repeat;
+  background-size:0% 1px;
+  transition:background-size .34s cubic-bezier(.22,1,.36,1),color .28s ease
+}
+.task-card.done .tt-text,.task-card.completing .tt-text{
+  color:var(--muted);
+  background-size:100% 1px
+}
+
+.td{
+  width:26px;height:26px;margin-left:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:7px;color:var(--muted);font-size:13px;
+  transition:background .18s,color .18s
+}
+.td:hover{background:rgba(255,255,255,.06);color:#d8a499}
+
+.carry-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 11px;margin-bottom:8px;border-radius:11px;
+  background:rgba(216,192,143,.055);border:1px solid rgba(216,192,143,.16);
+  font-size:11px;color:var(--ink-2)
+}
+.carry-bar[hidden]{display:none}
+.carry-btn{
+  border:0;border-radius:999px;padding:4px 10px;flex-shrink:0;
+  background:rgba(216,192,143,.18);color:var(--gold);
+  font-family:inherit;font-size:10.5px;cursor:pointer;transition:background .18s
+}
+.carry-btn:hover{background:rgba(216,192,143,.28)}
+.task-edit-input{
+  width:100%;border:0;outline:0;background:rgba(255,255,255,.06);
+  border-radius:6px;padding:2px 6px;color:var(--ink);
+  font-family:inherit;font-size:13px;line-height:1.45
+}
+
+.empty{
+  padding:28px 16px;border-radius:12px;text-align:center;
+  background:var(--bg-surface);border:1px solid var(--hairline);
+  color:var(--muted);font-size:11.5px
+}
+.empty span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold);margin-bottom:6px}
+
+/* Floating frosted bottom input dock (selective glassmorphism) */
+.floating-dock{
+  position:absolute;z-index:20;left:0;right:0;bottom:0;
+  padding:16px 14px calc(13px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(7,9,13,0) 0%,rgba(7,9,13,.86) 36%,var(--bg-base) 100%)
+}
+html[data-time-theme="night"] .floating-dock{
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.9) 36%,#000000 100%)
+}
+.subject-bar{
+  display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;
+  margin-bottom:8px;padding:0 2px
+}
+.subject-bar::-webkit-scrollbar{display:none}
+.subj-chip{
+  flex-shrink:0;display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;
+  border:1px solid var(--hairline-strong);
+  background:rgba(16,19,26,.62);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  color:var(--muted);font-size:10.5px;font-family:inherit;cursor:pointer;
+  transition:border-color .18s,color .18s,background .18s
+}
+.subj-dot{width:5px;height:5px;border-radius:50%;background:var(--subj-color,var(--gold))}
+.subj-chip.active{
+  border-color:var(--subj-color,var(--gold));
+  background:rgba(216,192,143,.12);color:var(--ink)
+}
+
+.input-glass{
+  display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:16px;
+  background:rgba(20,24,32,.66);
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:0 12px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%)
+}
+.add-input{
+  flex:1;min-width:0;height:34px;border:0;outline:0;background:transparent;
+  color:var(--ink);font-family:inherit;font-size:13px
+}
+.add-input::placeholder{color:var(--muted)}
+.add-btn{
+  width:34px;height:34px;border-radius:11px;border:1px solid rgba(255,255,255,.15);
+  background:linear-gradient(145deg,#e2c893,#9f814c);color:#141009;
+  font-size:19px;line-height:1;cursor:pointer;flex-shrink:0;
+  transition:transform .14s
+}
+.add-btn:active{transform:scale(.93)}
+
+/* StandBy Desk Mode */
+.standby-clock-panel{
+  display:none;position:relative;z-index:8;flex-direction:column;justify-content:center;
+  padding:24px 28px;color:var(--ink)
+}
+.sb-tag{
+  font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px
+}
+.sb-clock{
+  font-family:var(--mono);font-size:48px;font-weight:300;letter-spacing:2px;line-height:1;
+  color:#f5f2eb;font-variant-numeric:tabular-nums
+}
+.sb-date{
+  margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)
+}
+.sb-divider{width:36px;height:1px;background:rgba(216,192,143,.35);margin:18px 0}
+.sb-cd-row{display:flex;align-items:baseline;gap:8px}
+.sb-days{font-family:var(--serif);font-size:42px;font-weight:300;color:var(--gold);line-height:1}
+.sb-days-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
+.sb-hms{
+  margin-top:6px;font-family:var(--mono);font-size:13px;letter-spacing:.14em;
+  color:rgba(220,226,234,.75);font-variant-numeric:tabular-nums
+}
+.sb-exit{
+  margin-top:22px;align-self:flex-start;
+  border:1px solid var(--hairline-strong);border-radius:999px;
+  padding:6px 14px;background:rgba(255,255,255,.04);
+  color:var(--muted);font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  cursor:pointer;transition:color .2s,border-color .2s
+}
+.sb-exit:hover{color:var(--gold);border-color:rgba(216,192,143,.4)}
+
+/* Active StandBy Layout */
+.screen.standby .scroll{
+  padding:0;overflow:hidden;display:flex;flex-direction:row;align-items:stretch
+}
+.screen.standby .content,
+.screen.standby .floating-dock,
+.screen.standby .hero-top,
+.screen.standby .countdown-float,
+.screen.standby .hero-fade{display:none}
+.screen.standby .hero{flex:1;height:100%;width:50%}
+.screen.standby .standby-clock-panel{display:flex;flex:1;width:50%}
+
+/* Toast */
+.toast{
+  position:absolute;z-index:40;left:16px;right:16px;
+  bottom:calc(102px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px 10px 14px;border-radius:14px;
+  background:rgba(16,19,26,.9);border:1px solid var(--hairline-strong);
+  box-shadow:0 16px 36px rgba(0,0,0,.48);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .2s,transform .2s
+}
+.toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.toast-text{font-size:12px;color:var(--ink-2)}
+.toast-btn{
+  border:0;border-radius:999px;padding:5px 12px;background:var(--gold);color:#141009;
+  font-family:inherit;font-size:11px;font-weight:600;cursor:pointer
+}
+.toast-btn.hidden{display:none}
+
+/* Settings & JSON Backup Modal */
+.modal-backdrop{
+  position:absolute;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;
+  padding:16px 14px calc(18px + env(safe-area-inset-bottom));
+  background:rgba(2,4,7,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;transition:opacity .22s
+}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal-sheet{
+  width:100%;max-height:86%;overflow-y:auto;padding:16px 15px;border-radius:20px;
+  background:rgba(15,18,24,.95);border:1px solid var(--hairline-strong);
+  box-shadow:0 24px 56px rgba(0,0,0,.62);
+  transform:translateY(14px);transition:transform .24s
+}
+.modal-backdrop.open .modal-sheet{transform:translateY(0)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.modal-head b{font-size:14px;font-weight:500;letter-spacing:.3px}
+.modal-close{
+  width:28px;height:28px;border:1px solid var(--hairline-strong);border-radius:50%;
+  background:rgba(255,255,255,.04);color:var(--ink-2);cursor:pointer;font-size:14px
+}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.field label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
+.modal-input,.json-area{
+  width:100%;border-radius:10px;border:1px solid var(--hairline-strong);
+  background:rgba(255,255,255,.035);color:var(--ink);font-family:var(--mono);font-size:11.5px;
+  color-scheme:dark;outline:none
+}
+.modal-input{height:36px;padding:0 10px}
+.json-area{height:112px;padding:9px 10px;resize:none;line-height:1.45}
+.json-area:focus,.modal-input:focus{border-color:rgba(216,192,143,.45)}
+.modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.btn-sec,.btn-pri{
+  height:36px;border-radius:10px;font-family:inherit;font-size:12px;cursor:pointer;
+  transition:transform .14s,opacity .18s
+}
+.btn-sec{border:1px solid var(--hairline-strong);background:rgba(255,255,255,.04);color:var(--ink-2)}
+.btn-pri{border:0;background:linear-gradient(145deg,#e2c893,#a2834d);color:#141009;font-weight:600}
+.btn-sec:active,.btn-pri:active{transform:scale(.97)}
+.modal-foot{margin-top:9px;font-size:10px;color:var(--muted);text-align:center}
+
+.note{margin-top:16px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+
+@media(max-width:480px){
+  body{padding:0;background:var(--bg-base)}
+  header,.note,.notch{display:none}
+  .phone,.phone.standby-frame{
+    width:100vw;height:100vh;height:100dvh;padding:0;border:0;border-radius:0;box-shadow:none
+  }
+  .screen,.phone.standby-frame .screen{border-radius:0}
+  .scroll{padding-top:env(safe-area-inset-top)}
+  .hero{height:clamp(330px,43dvh,420px)}
+  .hero-top{padding-top:calc(12px + env(safe-area-inset-top))}
+  .add-input,.date-picker,.modal-input{font-size:16px}
+  /* Portrait phone StandBy stacks cleanly */
+  .screen.standby .scroll{flex-direction:column}
+  .screen.standby .hero{width:100%;height:52%}
+  .screen.standby .standby-clock-panel{
+    width:100%;height:48%;align-items:center;text-align:center;
+    padding:12px 24px calc(20px + env(safe-area-inset-bottom))
+  }
+  .screen.standby .sb-exit{align-self:center}
+}
+
+/* Landscape mobile auto-StandBy desk mode */
+@media(orientation:landscape) and (max-height:540px){
+  body{padding:0;background:var(--bg-base)}
+  header,.note,.notch{display:none}
+  .phone{width:100vw;height:100vh;height:100dvh;padding:0;border:0;border-radius:0;box-shadow:none}
+  .screen{border-radius:0}
+  .screen .scroll{padding:0;overflow:hidden;display:flex;flex-direction:row;align-items:stretch}
+  .screen .content,
+  .screen .floating-dock,
+  .screen .hero-top,
+  .screen .countdown-float,
+  .screen .hero-fade{display:none}
+  .screen .hero{flex:1;height:100%;width:50%}
+  .screen .standby-clock-panel{display:flex;flex:1;width:50%;padding-left:16px;padding-right:calc(24px + env(safe-area-inset-right))}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge">WHITE ROSE · PRECISION STUDY INSTRUMENT</div>
+  <h1>专升本 <span>白玫瑰倒计时</span></h1>
+  <p>静默克制 · 黄金角三维白玫瑰 · 本地离线运行</p>
+</header>
+
+<div class="stage">
+  <div class="phone" id="phoneFrame">
+    <div class="notch"></div>
+    <div class="screen" id="screen">
+      <div class="film-grain" aria-hidden="true"></div>
+
+      <div class="scroll" id="scroll">
+        <!-- Full-bleed borderless Hero -->
+        <section class="hero" id="hero">
+          <canvas id="roseCanvas"></canvas>
+          <div class="rose-loading" id="roseLoading">INITIALIZING MACRO ROSE…</div>
+          <div class="hero-fade" aria-hidden="true"></div>
+
+          <div class="hero-top">
+            <div class="date-pill-wrap">
+              <span class="date-pill" id="targetDateBtn">2027.03.27 · 08:30</span>
+              <input type="date" class="date-picker" id="targetDatePicker" aria-label="选择考试日期" title="修改考试日期">
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="ctrl-btn" id="standbyBtn" title="书桌 StandBy 模式">⛶</button>
+              <button type="button" class="ctrl-btn" id="rotateRose" title="暂停或继续旋转">Ⅱ</button>
+              <button type="button" class="ctrl-btn" id="replayRose" title="重播绽放">↻</button>
+              <button type="button" class="ctrl-btn" id="openSettingsBtn" title="设置与 JSON 备份">⚙</button>
+            </div>
+          </div>
+
+          <div class="countdown-float">
+            <div class="cd-kicker">
+              <span id="countTitle">DAY <b id="monoDay">---</b> · GD-ZSB 2027</span>
+              <span id="themeBadge">STUDIO</span>
+            </div>
+            <div class="cd-row">
+              <div class="cd-days">
+                <span class="cd-num" id="d">---</span>
+                <span class="cd-unit">DAYS</span>
+              </div>
+              <div class="mech-time" id="mechTime" aria-label="剩余时分秒">
+                <span class="digit-slot" id="slotH0"></span><span class="digit-slot" id="slotH1"></span><span class="mech-unit">H</span>
+                <span class="mech-sep">:</span>
+                <span class="digit-slot" id="slotM0"></span><span class="digit-slot" id="slotM1"></span><span class="mech-unit">M</span>
+                <span class="mech-sep">:</span>
+                <span class="digit-slot" id="slotS0"></span><span class="digit-slot" id="slotS1"></span><span class="mech-unit">S</span>
+              </div>
+            </div>
+            <div class="vernier-wrap">
+              <div class="vernier-meta">
+                <span>PREP PROGRESS · <b id="prepPct">0%</b></span>
+                <span id="prepStage">FOUNDATION</span>
+              </div>
+              <div class="tick-bar" id="prepTickBar" aria-hidden="true"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- StandBy Right Panel (visible in StandBy / Landscape mode) -->
+        <aside class="standby-clock-panel" id="standbyPanel" aria-label="StandBy 桌面时钟">
+          <div class="sb-tag">STANDBY · GD-ZSB 2027</div>
+          <div class="sb-clock" id="sbClock">00:00:00</div>
+          <div class="sb-date" id="sbDate">---</div>
+          <div class="sb-divider"></div>
+          <div class="sb-cd-row">
+            <span class="sb-days" id="sbDays">---</span>
+            <span class="sb-days-lbl">DAYS TO EXAM</span>
+          </div>
+          <div class="sb-hms" id="sbHms">00H : 00M : 00S</div>
+          <button type="button" class="sb-exit" id="exitStandbyBtn">EXIT STANDBY</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+          <div class="greet-block">
+            <div class="greet-head">
+              <div class="greet-title" id="greeting">晚上好</div>
+              <div class="greet-date" id="todayText"></div>
+            </div>
+            <div class="quote-line" id="quoteBtn" role="button" tabindex="0" title="点击切换励志语录">
+              <span class="quote-mark">“</span>
+              <span class="quote-text" id="quote">星光不问赶路人，时光不负有心人。</span>
+              <span class="quote-hint">↻</span>
+            </div>
+          </div>
+
+          <section class="task-section">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title" id="taskTitle">今日任务</div>
+                <div class="sec-sub" id="taskSummary">DONE 0 / 0</div>
+              </div>
+              <div class="task-vernier-box">
+                <div class="vernier-meta"><span>DAILY</span><b id="taskPct">0%</b></div>
+                <div class="tick-bar" id="taskTickBar" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="date-nav">
+              <button type="button" class="nav-arrow" id="prevDay" aria-label="前一天">‹</button>
+              <div class="date-center" id="taskDateCenter" title="点击回到今天">
+                <b id="dateLabel"></b>
+                <span id="dateWeek"></span>
+              </div>
+              <button type="button" class="nav-arrow" id="nextDay" aria-label="后一天">›</button>
+            </div>
+
+            <div class="carry-bar" id="carryBar" hidden>
+              <span id="carryText">昨日剩余 0 项未完成</span>
+              <button type="button" class="carry-btn" id="carryBtn">移入今天</button>
+            </div>
+
+            <div class="task-list" id="taskList"></div>
+          </section>
+        </main>
+      </div>
+
+      <!-- Floating Frosted Bottom Input Dock -->
+      <div class="floating-dock">
+        <div class="subject-bar" id="subjectBar"></div>
+        <div class="input-glass">
+          <input class="add-input" id="taskInput" placeholder="写下今天要完成的事…" maxlength="48">
+          <button type="button" class="add-btn" id="addTask" title="添加任务">＋</button>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" aria-live="polite">
+        <span class="toast-text" id="toastText">任务已删除</span>
+        <button type="button" class="toast-btn" id="toastAction">撤销</button>
+      </div>
+
+      <!-- Minimalist Settings & JSON Backup Modal -->
+      <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+        <div class="modal-sheet">
+          <div class="modal-head">
+            <b>设置与 JSON 数据同步</b>
+            <button type="button" class="modal-close" id="closeSettingsBtn">×</button>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="settingStartDate">START DATE · 备考起点</label>
+              <input type="date" class="modal-input" id="settingStartDate">
+            </div>
+            <div class="field">
+              <label for="settingTargetDate">EXAM DATE · 考试日 08:30</label>
+              <input type="date" class="modal-input" id="settingTargetDate">
+            </div>
+          </div>
+          <div class="field">
+            <label for="backupJsonText">JSON SYNC · iPhone / Android 剪贴板同步</label>
+            <textarea class="json-area" id="backupJsonText" spellcheck="false" placeholder="点击下方「复制 JSON」生成备份，或粘贴 JSON 后点击「导入恢复」…"></textarea>
+          </div>
+          <div class="modal-btns">
+            <button type="button" class="btn-sec" id="exportCopyBtn">生成并复制 JSON</button>
+            <button type="button" class="btn-pri" id="importPasteBtn">粘贴文本导入</button>
+          </div>
+          <div class="modal-foot">纯本地保存 · 无需账号 · 支持离线 PWA / APK</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="note">LOCAL STORAGE ONLY · OFFLINE READY PWA</div>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script>
+(function(){
+  var DEFAULT_TARGET='2027-03-27';
+  var DEFAULT_START='2026-09-01';
+  var SUBJECTS=[
+    {id:'政治',color:'#cf867e'},
+    {id:'英语',color:'#7ea3c4'},
+    {id:'高数',color:'#7bb39e'},
+    {id:'专业课',color:'#d8c08f'},
+    {id:'错题',color:'#d49a62'}
+  ];
+  var SUBJECT_MAP={};
+  SUBJECTS.forEach(function(s){SUBJECT_MAP[s.id]=s.color});
+
+  function lsGet(k,fb){try{var v=localStorage.getItem(k);return v===null?fb:v}catch(e){return fb}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function pad(n){return String(n).padStart(2,'0')}
+  function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function sameDay(a,b){return fmt(a)===fmt(b)}
+  function validDate(value){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+    var p=value.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);
+    return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]
+  }
+  function parseDateAt(value,h,m,s){
+    var p=value.split('-').map(Number);
+    return new Date(p[0],p[1]-1,p[2],h||0,m||0,s||0,0).getTime()
+  }
+  function dateTime(value){return parseDateAt(value,8,30,0)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  /* Circadian Ambient Lighting */
+  var metaTheme=document.getElementById('metaThemeColor');
+  var themeBadge=document.getElementById('themeBadge');
+  function applyCircadianTheme(){
+    var h=new Date().getHours();
+    var mode='day',label='STUDIO',bg='#07090d';
+    if(h>=22||h<5){mode='night';label='OLED NIGHT';bg='#000000'}
+    else if(h>=5&&h<11){mode='dawn';label='DAWN MIST';bg='#070a0e'}
+    else if(h>=17&&h<22){mode='dusk';label='AMBER DUSK';bg='#08090c'}
+    document.documentElement.setAttribute('data-time-theme',mode);
+    if(metaTheme)metaTheme.setAttribute('content',bg);
+    if(themeBadge)themeBadge.textContent=label;
+  }
+  applyCircadianTheme();
+
+  /* Mechanical Rolling Digits */
+  var slotIds=['slotH0','slotH1','slotM0','slotM1','slotS0','slotS1'];
+  var reels={};
+  var prevDigits={};
+  slotIds.forEach(function(id){
+    var el=document.getElementById(id);
+    var reel=document.createElement('span');
+    reel.className='digit-reel';
+    var html='';
+    for(var n=0;n<=9;n++)html+='<span>'+n+'</span>';
+    reel.innerHTML=html;
+    el.appendChild(reel);
+    reels[id]=reel;
+    prevDigits[id]=-1;
+  });
+  function setDigit(id,val){
+    var n=Number(val);
+    if(isNaN(n)||n<0||n>9||prevDigits[id]===n)return;
+    prevDigits[id]=n;
+    reels[id].style.transform='translateY('+(-n*1.25)+'em)';
+  }
+
+  /* Vernier Tick Bars */
+  function buildTickBar(el,count){
+    var html='';
+    for(var i=0;i<count;i++){
+      html+='<i class="'+(i%5===0?'major':'')+'"></i>';
+    }
+    el.innerHTML=html;
+  }
+  function updateTickBar(el,pct){
+    var ticks=el.children,len=ticks.length;
+    var activeCount=Math.round((Math.max(0,Math.min(100,pct))/100)*len);
+    for(var i=0;i<len;i++){
+      ticks[i].classList.toggle('filled',i<activeCount);
+      ticks[i].classList.toggle('cursor',activeCount>0&&i===activeCount-1);
+    }
+  }
+  var prepTickBar=document.getElementById('prepTickBar');
+  var taskTickBar=document.getElementById('taskTickBar');
+  buildTickBar(prepTickBar,40);
+  buildTickBar(taskTickBar,20);
+
+  /* Target & Start Dates */
+  var savedTarget=lsGet('zsbRoseTargetDate','');
+  var targetDate=validDate(savedTarget)?savedTarget:DEFAULT_TARGET;
+  var target=dateTime(targetDate);
+
+  var savedStart=lsGet('zsbRoseStartDate','');
+  var startDate=validDate(savedStart)?savedStart:DEFAULT_START;
+
+  var targetBtn=document.getElementById('targetDateBtn');
+  var targetPicker=document.getElementById('targetDatePicker');
+  var countTitle=document.getElementById('countTitle');
+
+  function updateTargetUI(){
+    targetBtn.textContent=targetDate.replace(/-/g,'.')+' · 08:30';
+    targetPicker.value=targetDate;
+    document.getElementById('settingTargetDate').value=targetDate;
+    document.getElementById('settingStartDate').value=startDate;
+  }
+  function setTargetDate(val){
+    if(!validDate(val))return;
+    targetDate=val;
+    target=dateTime(targetDate);
+    lsSet('zsbRoseTargetDate',targetDate);
+    updateTargetUI();
+    tick();
+    updatePrepProgress();
+  }
+  function setStartDate(val){
+    if(!validDate(val))return;
+    startDate=val;
+    lsSet('zsbRoseStartDate',startDate);
+    updateTargetUI();
+    updatePrepProgress();
+  }
+  targetPicker.addEventListener('change',function(){setTargetDate(targetPicker.value)});
+
+  /* Countdown & StandBy Clock */
+  var weeks=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  function tick(){
+    var nowMs=Date.now(),diff=target-nowMs,expired=diff<=0;
+    diff=Math.max(0,diff);
+    var days=Math.floor(diff/86400000);
+    var hh=pad(Math.floor(diff%86400000/3600000));
+    var mm=pad(Math.floor(diff%3600000/60000));
+    var ss=pad(Math.floor(diff%60000/1000));
+
+    document.getElementById('d').textContent=days;
+    var yearStr=targetDate.slice(0,4);
+    countTitle.innerHTML=expired
+      ?'EXAM DAY ARRIVED · <b>08:30</b>'
+      :'DAY <b id="monoDay">'+days+'</b> · GD-ZSB '+yearStr;
+
+    setDigit('slotH0',hh[0]);setDigit('slotH1',hh[1]);
+    setDigit('slotM0',mm[0]);setDigit('slotM1',mm[1]);
+    setDigit('slotS0',ss[0]);setDigit('slotS1',ss[1]);
+
+    // Update StandBy clock
+    var now=new Date();
+    document.getElementById('sbClock').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+    document.getElementById('sbDate').textContent=now.getFullYear()+'.'+pad(now.getMonth()+1)+'.'+pad(now.getDate())+' · '+weeks[now.getDay()];
+    document.getElementById('sbDays').textContent=days;
+    document.getElementById('sbHms').textContent=hh+'H : '+mm+'M : '+ss+'S';
+  }
+
+  function updatePrepProgress(){
+    var sMs=parseDateAt(startDate,0,0,0),eMs=target;
+    var span=Math.max(86400000,eMs-sMs);
+    var pct=Math.max(0,Math.min(100,((Date.now()-sMs)/span)*100));
+    var rounded=Math.round(pct);
+    var daysLeft=Math.max(0,Math.ceil((eMs-Date.now())/86400000));
+    var stage='FOUNDATION';
+    if(Date.now()>=eMs)stage='EXAM DAY';
+    else if(daysLeft<=14)stage='FINAL SPRINT';
+    else if(daysLeft<=60||rounded>=75)stage='SPRINT PHASE';
+    else if(rounded>=40)stage='INTENSIVE';
+    document.getElementById('prepPct').textContent=rounded+'%';
+    document.getElementById('prepStage').textContent=stage;
+    updateTickBar(prepTickBar,rounded);
+  }
+
+  /* Greeting & Persistent Quotes */
+  function updateGreetingAndDate(){
+    var now=new Date(),h=now.getHours();
+    document.getElementById('greeting').textContent=h<5?'夜深了':h<12?'早上好':h<18?'下午好':'晚上好';
+    document.getElementById('todayText').textContent=(now.getMonth()+1)+'月'+now.getDate()+'日 · '+weeks[now.getDay()];
+  }
+
+  var quotes=[
+    '星光不问赶路人，时光不负有心人。',
+    '将来的你，一定会感谢现在拼命的自己。',
+    '今天的努力，是明天的底气。',
+    '乾坤未定，你我皆是黑马。',
+    '越努力，越幸运。',
+    '路虽远，行则将至；事虽难，做则必成。',
+    '所有看似不起波澜的日复一日，终将在某天让你看到坚持的意义。'
+  ];
+  var qi=parseInt(lsGet('zsbRoseQuoteIndex','0'),10);
+  if(isNaN(qi)||qi<0||qi>=quotes.length)qi=0;
+  var quoteEl=document.getElementById('quote');
+  quoteEl.textContent=quotes[qi];
+  function nextQuote(){
+    qi=(qi+1)%quotes.length;
+    lsSet('zsbRoseQuoteIndex',String(qi));
+    quoteEl.classList.add('fading');
+    setTimeout(function(){
+      quoteEl.textContent=quotes[qi];
+      quoteEl.classList.remove('fading');
+    },180);
+  }
+  var quoteBtn=document.getElementById('quoteBtn');
+  quoteBtn.onclick=nextQuote;
+  quoteBtn.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();nextQuote()}};
+
+  /* Tasks, Subjects & Sweep-Strikethrough */
+  var current=new Date();current.setHours(0,0,0,0);
+  var lastTodayKey=fmt(new Date());
+  var storage={};
+  try{storage=JSON.parse(lsGet('zsbRoseTasks','{}')||'{}')}catch(e){storage={}}
+  if(typeof storage!=='object'||!storage||Array.isArray(storage))storage={};
+  if(!Object.keys(storage).length&&!storage[lastTodayKey]){
+    storage[lastTodayKey]=[
+      {id:1,text:'政治理论刷 20 题',done:true,subject:'政治'},
+      {id:2,text:'英语核心词汇 50 个',done:true,subject:'英语'},
+      {id:3,text:'专业基础课精讲 1 节',done:false,subject:'专业课'},
+      {id:4,text:'整理今日错题本',done:false,subject:'错题'}
+    ];
+  }
+  function tasks(key){var k=key||fmt(current);return storage[k]||(storage[k]=[])}
+  function save(){lsSet('zsbRoseTasks',JSON.stringify(storage))}
+
+  var selectedSubject='';
+  var subjectBar=document.getElementById('subjectBar');
+  function renderSubjectBar(){
+    subjectBar.innerHTML=SUBJECTS.map(function(s){
+      return '<button type="button" class="subj-chip'+(selectedSubject===s.id?' active':'')+'" data-subj="'+s.id+'" style="--subj-color:'+s.color+'"><span class="subj-dot"></span>'+s.id+'</button>';
+    }).join('');
+  }
+  subjectBar.onclick=function(e){
+    var btn=e.target.closest('.subj-chip');
+    if(!btn)return;
+    var id=btn.getAttribute('data-subj');
+    selectedSubject=selectedSubject===id?'':id;
+    renderSubjectBar();
+    document.getElementById('taskInput').focus();
+  };
+  renderSubjectBar();
+
+  function inferSubject(text){
+    if(selectedSubject)return selectedSubject;
+    if(/政治|马原|毛中特|思修|时政/.test(text))return '政治';
+    if(/英语|单词|词汇|阅读|作文|语法|翻译/.test(text))return '英语';
+    if(/高数|数学|微积分|线代|求导|积分/.test(text))return '高数';
+    if(/错题|复盘|订正/.test(text))return '错题';
+    if(/专业|网课|真题|背诵|精讲/.test(text))return '专业课';
+    return '';
+  }
+
+  /* Toast */
+  var toastEl=document.getElementById('toast'),toastText=document.getElementById('toastText'),toastAction=document.getElementById('toastAction');
+  var toastTimer=null,undoCtx=null;
+  function showToast(msg,undo){
+    toastText.textContent=msg;
+    if(undo){undoCtx=undo;toastAction.classList.remove('hidden')}
+    else{undoCtx=null;toastAction.classList.add('hidden')}
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toastEl.classList.remove('show');undoCtx=null},undo?7000:2800);
+  }
+  toastAction.onclick=function(){
+    if(!undoCtx)return;
+    clearTimeout(toastTimer);
+    var arr=storage[undoCtx.key]||(storage[undoCtx.key]=[]);
+    arr.splice(Math.min(undoCtx.index,arr.length),0,undoCtx.item);
+    toastEl.classList.remove('show');
+    if(undoCtx.key===fmt(current))render();else save();
+    undoCtx=null;
+  };
+
+  function sortedTasks(list){
+    var pending=[],done=[];
+    list.forEach(function(t){(t.done?done:pending).push(t)});
+    return pending.concat(done);
+  }
+
+  function yesterdayKey(){
+    var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-1);
+    return fmt(d);
+  }
+  var carryBar=document.getElementById('carryBar'),carryText=document.getElementById('carryText');
+  function updateCarryBar(isToday){
+    if(!isToday){carryBar.hidden=true;return}
+    var yList=storage[yesterdayKey()]||[];
+    var pending=yList.filter(function(t){return !t.done});
+    if(!pending.length){carryBar.hidden=true;return}
+    carryText.textContent='昨日剩余 '+pending.length+' 项未完成';
+    carryBar.hidden=false;
+  }
+  document.getElementById('carryBtn').onclick=function(){
+    var yk=yesterdayKey(),tk=fmt(new Date());
+    var yList=storage[yk]||[],tList=tasks(tk);
+    var existing={};
+    tList.forEach(function(t){existing[t.text]=true});
+    var moved=0;
+    storage[yk]=yList.filter(function(t){
+      if(t.done)return true;
+      if(!existing[t.text]){
+        tList.push({id:Date.now()+moved,text:t.text,done:false,subject:t.subject||''});
+        existing[t.text]=true;
+      }
+      moved++;
+      return false;
+    });
+    render();
+    showToast('已将昨日 '+moved+' 项未完成移入今天');
+  };
+
+  function vibrate(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+  var celebrateRose=function(){};
+
+  function render(){
+    updateGreetingAndDate();
+    var list=tasks(),isToday=sameDay(current,new Date()),week=weeks[current.getDay()];
+    document.getElementById('taskTitle').textContent=isToday?'今日任务':'当日任务';
+    document.getElementById('dateLabel').textContent=(isToday?'今天 · ':'')+(current.getMonth()+1)+'月'+current.getDate()+'日';
+    document.getElementById('dateWeek').textContent=week;
+    updateCarryBar(isToday);
+
+    var ordered=sortedTasks(list);
+    document.getElementById('taskList').innerHTML=ordered.length?ordered.map(function(t){
+      var color=t.subject&&SUBJECT_MAP[t.subject]?SUBJECT_MAP[t.subject]:'';
+      var style=color?' style="--card-accent:'+color+'"':'';
+      var subjHtml=t.subject?'<div class="task-meta"><span class="task-subj">'+esc(t.subject)+'</span></div>':'';
+      return '<div class="task-card'+(t.done?' done':'')+'" data-id="'+t.id+'"'+style+'>'
+        +'<div class="tk">'+(t.done?'✓':'')+'</div>'
+        +'<div class="task-body">'+subjHtml+'<div class="tt" title="双击或长按编辑"><span class="tt-text">'+esc(t.text)+'</span></div></div>'
+        +'<div class="td" data-del="'+t.id+'">×</div>'
+        +'</div>';
+    }).join(''):'<div class="empty"><span>EMPTY LOG</span>写下这一天要完成的事吧</div>';
+
+    var done=list.filter(function(t){return t.done}).length,total=list.length,pct=total?Math.round(done/total*100):0;
+    document.getElementById('taskSummary').textContent='DONE '+done+' / '+total;
+    document.getElementById('taskPct').textContent=pct+'%';
+    updateTickBar(taskTickBar,pct);
+    save();
+  }
+
+  function startInlineEdit(card){
+    var id=Number(card.getAttribute('data-id')),key=fmt(current);
+    var item=tasks(key).find(function(t){return t.id===id});
+    if(!item||card.querySelector('.task-edit-input'))return;
+    var tt=card.querySelector('.tt');
+    if(!tt)return;
+    var inp=document.createElement('input');
+    inp.type='text';inp.className='task-edit-input';inp.maxLength=48;inp.value=item.text;
+    tt.innerHTML='';tt.appendChild(inp);
+    inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);
+    var finished=false;
+    function commit(saveEdit){
+      if(finished)return;finished=true;
+      var val=inp.value.trim();
+      if(saveEdit&&val&&val!==item.text){
+        storage[key]=tasks(key).map(function(t){
+          return t.id===id?{id:t.id,text:val,done:t.done,subject:t.subject||inferSubject(val)}:t;
+        });
+      }
+      render();
+    }
+    inp.onclick=function(ev){ev.stopPropagation()};
+    inp.onkeydown=function(ev){
+      if(ev.key==='Enter'){ev.preventDefault();commit(true)}
+      else if(ev.key==='Escape'){ev.preventDefault();commit(false)}
+    };
+    inp.onblur=function(){commit(true)};
+  }
+
+  var taskListEl=document.getElementById('taskList');
+  var pressTimer=null,justLongPressed=false;
+  taskListEl.addEventListener('pointerdown',function(e){
+    if(e.target.getAttribute('data-del')||e.target.closest('.task-edit-input'))return;
+    var card=e.target.closest('.task-card');
+    if(!card)return;
+    clearTimeout(pressTimer);
+    pressTimer=setTimeout(function(){
+      justLongPressed=true;vibrate(14);startInlineEdit(card);
+    },460);
+  });
+  ['pointerup','pointercancel','pointermove'].forEach(function(ev){
+    taskListEl.addEventListener(ev,function(){clearTimeout(pressTimer)});
+  });
+  taskListEl.addEventListener('dblclick',function(e){
+    var card=e.target.closest('.task-card');
+    if(card&&!e.target.getAttribute('data-del')){e.stopPropagation();startInlineEdit(card)}
+  });
+
+  taskListEl.onclick=function(e){
+    if(justLongPressed){justLongPressed=false;return}
+    if(e.target.closest('.task-edit-input'))return;
+    var delId=Number(e.target.getAttribute('data-del')),key=fmt(current);
+    if(delId){
+      var list=tasks(),idx=list.findIndex(function(t){return t.id===delId});
+      if(idx<0)return;
+      var deleted=list[idx];
+      list.splice(idx,1);
+      render();
+      showToast('已删除「'+deleted.text.slice(0,12)+'」',{item:deleted,key:key,index:idx});
+      return;
+    }
+    var card=e.target.closest('.task-card');
+    if(!card||card.classList.contains('completing'))return;
+    var id=Number(card.getAttribute('data-id'));
+    var item=tasks().find(function(t){return t.id===id});
+    if(!item)return;
+
+    if(!item.done){
+      vibrate(10);
+      card.classList.add('completing');
+      var tk=card.querySelector('.tk');
+      if(tk)tk.textContent='✓';
+      setTimeout(function(){
+        storage[key]=tasks(key).map(function(t){
+          return t.id===id?{id:t.id,text:t.text,done:true,subject:t.subject||''}:t;
+        });
+        var curList=tasks(key);
+        var allDone=curList.length>0&&curList.every(function(t){return t.done});
+        if(fmt(current)===key)render();else save();
+        if(allDone&&key===fmt(new Date())){
+          vibrate(18);
+          celebrateRose();
+          showToast('今日计划已全部完成 ✦');
+        }
+      },340);
+    }else{
+      storage[key]=tasks(key).map(function(t){
+        return t.id===id?{id:t.id,text:t.text,done:false,subject:t.subject||''}:t;
+      });
+      render();
+    }
+  };
+
+  document.getElementById('prevDay').onclick=function(){current.setDate(current.getDate()-1);render()};
+  document.getElementById('nextDay').onclick=function(){current.setDate(current.getDate()+1);render()};
+  document.getElementById('taskDateCenter').onclick=function(){current=new Date();current.setHours(0,0,0,0);render()};
+
+  function addTask(){
+    var input=document.getElementById('taskInput'),text=input.value.trim();
+    if(!text){input.focus();return}
+    tasks().push({id:Date.now(),text:text,done:false,subject:inferSubject(text)});
+    input.value='';
+    render();
+  }
+  document.getElementById('addTask').onclick=addTask;
+  document.getElementById('taskInput').onkeydown=function(e){if(e.key==='Enter')addTask()};
+
+  /* StandBy Desk Mode */
+  var screenEl=document.getElementById('screen');
+  var phoneFrame=document.getElementById('phoneFrame');
+  var standbyOn=false;
+  function setStandby(on){
+    standbyOn=!!on;
+    screenEl.classList.toggle('standby',standbyOn);
+    phoneFrame.classList.toggle('standby-frame',standbyOn);
+    if(standbyOn){
+      try{
+        if(window.innerWidth<=480&&document.documentElement.requestFullscreen){
+          document.documentElement.requestFullscreen().catch(function(){});
+        }
+      }catch(e){}
+    }else{
+      try{
+        if(document.fullscreenElement&&document.exitFullscreen){
+          document.exitFullscreen().catch(function(){});
+        }
+      }catch(e){}
+    }
+    setTimeout(resizeRose,60);
+    setTimeout(resizeRose,420);
+  }
+  document.getElementById('standbyBtn').onclick=function(){setStandby(!standbyOn)};
+  document.getElementById('exitStandbyBtn').onclick=function(){setStandby(false)};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&standbyOn)setStandby(false)});
+
+  /* Settings & JSON Clipboard Backup/Restore */
+  var settingsModal=document.getElementById('settingsModal');
+  var backupArea=document.getElementById('backupJsonText');
+  function buildBackupJson(){
+    return JSON.stringify({
+      version:3,
+      exportedAt:new Date().toISOString(),
+      targetDate:targetDate,
+      startDate:startDate,
+      quoteIndex:qi,
+      tasks:storage
+    },null,2);
+  }
+  function openSettings(){
+    updateTargetUI();
+    backupArea.value=buildBackupJson();
+    settingsModal.classList.add('open');
+    settingsModal.setAttribute('aria-hidden','false');
+  }
+  function closeSettings(){
+    settingsModal.classList.remove('open');
+    settingsModal.setAttribute('aria-hidden','true');
+  }
+  document.getElementById('openSettingsBtn').onclick=openSettings;
+  document.getElementById('closeSettingsBtn').onclick=closeSettings;
+  settingsModal.onclick=function(e){if(e.target===settingsModal)closeSettings()};
+  document.getElementById('settingStartDate').onchange=function(e){setStartDate(e.target.value);backupArea.value=buildBackupJson()};
+  document.getElementById('settingTargetDate').onchange=function(e){setTargetDate(e.target.value);backupArea.value=buildBackupJson()};
+
+  document.getElementById('exportCopyBtn').onclick=function(){
+    var json=buildBackupJson();
+    backupArea.value=json;
+    backupArea.select();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(json).then(function(){
+        showToast('JSON 备份已复制到剪贴板');
+      }).catch(function(){
+        try{document.execCommand('copy');showToast('JSON 备份已复制')}catch(e){showToast('已生成 JSON，请手动长按复制')}
+      });
+    }else{
+      try{document.execCommand('copy');showToast('JSON 备份已复制')}catch(e){showToast('已生成 JSON，请手动长按复制')}
+    }
+  };
+
+  document.getElementById('importPasteBtn').onclick=function(){
+    var raw=backupArea.value.trim();
+    if(!raw){showToast('请先在文本框中粘贴 JSON 数据');return}
+    try{
+      var data=JSON.parse(raw);
+      if(!data||typeof data!=='object')throw new Error('bad');
+      if(validDate(data.targetDate)){targetDate=data.targetDate;target=dateTime(targetDate);lsSet('zsbRoseTargetDate',targetDate)}
+      if(validDate(data.startDate)){startDate=data.startDate;lsSet('zsbRoseStartDate',startDate)}
+      if(typeof data.quoteIndex==='number'&&data.quoteIndex>=0&&data.quoteIndex<quotes.length){
+        qi=data.quoteIndex;lsSet('zsbRoseQuoteIndex',String(qi));quoteEl.textContent=quotes[qi];
+      }
+      if(data.tasks&&typeof data.tasks==='object'&&!Array.isArray(data.tasks)){
+        storage=data.tasks;save();
+      }
+      updateTargetUI();tick();updatePrepProgress();render();
+      closeSettings();
+      showToast('数据已成功同步恢复');
+    }catch(e){
+      showToast('导入失败：JSON 格式不正确');
+    }
+  };
+
+  /* Midnight Rollover & Foreground Refresh */
+  function checkDayRollover(){
+    applyCircadianTheme();
+    updateGreetingAndDate();
+    var nowKey=fmt(new Date());
+    if(nowKey!==lastTodayKey){
+      if(fmt(current)===lastTodayKey){
+        current=new Date();current.setHours(0,0,0,0);
+      }
+      lastTodayKey=nowKey;
+      render();
+      tick();
+      updatePrepProgress();
+    }
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden){checkDayRollover();tick()}
+  });
+  window.addEventListener('focus',function(){checkDayRollover();tick()});
+  setInterval(checkDayRollover,60000);
+
+  updateTargetUI();tick();updatePrepProgress();render();setInterval(tick,1000);
+
+  /* =========================================================================
+     3D Pure-Particle White Rose: Classic High-Centered Cupped Form
+     28 Fibonacci Golden Angle (137.508 deg) Broad Overlapping Petals
+     Near-Zero Twist · 3-Zone High-Cup Silhouette · 33 deg 3/4 Macro View
+     Clean Ivory/Pearl Velvet + Silky Top-Arc Moonlight Highlight
+     ========================================================================= */
+  var roseCanvas=document.getElementById('roseCanvas');
+  var roseLoading=document.getElementById('roseLoading');
+  var heroEl=document.getElementById('hero');
+
+  function clamp01(v){return Math.max(0,Math.min(1,v))}
+  function easeOutCubic(v){return 1-Math.pow(1-clamp01(v),3)}
+  function smoothstep(e0,e1,x){
+    var t=clamp01((x-e0)/(e1-e0));
+    return t*t*(3-2*t);
+  }
+
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var roseStart=performance.now()-(reduced?6500:0),roseLast=performance.now();
+  var autoRotate=!reduced,drag=false,lx=0,ly=0,tx=.04,ty=-.32,cx=.04,cy=-.32,dist=5.35,tdist=5.35,resume=0;
+
+  var activePtrs={},pinchDist=0;
+  function getPinchDist(){
+    var ks=Object.keys(activePtrs);
+    if(ks.length<2)return 0;
+    var a=activePtrs[ks[0]],b=activePtrs[ks[1]];
+    return Math.hypot(a.x-b.x,a.y-b.y);
+  }
+  roseCanvas.onpointerdown=function(e){
+    activePtrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    roseCanvas.setPointerCapture&&roseCanvas.setPointerCapture(e.pointerId);
+    resume=performance.now()+2800;
+    if(Object.keys(activePtrs).length===1){drag=true;lx=e.clientX;ly=e.clientY}
+    else{drag=false;pinchDist=getPinchDist()}
+  };
+  roseCanvas.onpointermove=function(e){
+    if(!activePtrs[e.pointerId])return;
+    activePtrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    var count=Object.keys(activePtrs).length;
+    if(count>=2){
+      var d=getPinchDist();
+      if(pinchDist>0&&d>0){
+        tdist=Math.max(3.8,Math.min(8.6,tdist-(d-pinchDist)*0.015));
+      }
+      pinchDist=d;resume=performance.now()+2800;return;
+    }
+    if(!drag)return;
+    ty+=(e.clientX-lx)*.0065;
+    tx=Math.max(-.55,Math.min(.68,tx+(e.clientY-ly)*.005));
+    lx=e.clientX;ly=e.clientY;resume=performance.now()+2800;
+  };
+  roseCanvas.onpointerup=roseCanvas.onpointercancel=function(e){
+    delete activePtrs[e.pointerId];
+    var ks=Object.keys(activePtrs);
+    if(ks.length===1){drag=true;lx=activePtrs[ks[0]].x;ly=activePtrs[ks[0]].y;pinchDist=0}
+    else if(ks.length===0){drag=false;pinchDist=0}
+  };
+  roseCanvas.onwheel=function(e){e.preventDefault();tdist=Math.max(3.8,Math.min(8.6,tdist+e.deltaY*.006))};
+
+  celebrateRose=function(){
+    ty+=0.75;
+    roseStart=performance.now()-750;
+  };
+
+  var rotateBtn=document.getElementById('rotateRose');
+  rotateBtn.textContent=autoRotate?'Ⅱ':'▶';
+  rotateBtn.onclick=function(){autoRotate=!autoRotate;rotateBtn.textContent=autoRotate?'Ⅱ':'▶'};
+  document.getElementById('replayRose').onclick=function(){roseStart=performance.now()};
+
+  var resizeHandler=function(){};
+  function resizeRose(){resizeHandler()}
+  window.addEventListener('resize',resizeRose);
+  if(window.ResizeObserver){
+    new ResizeObserver(resizeRose).observe(heroEl);
+  }
+
+  /* High-Centered Cupped Rose Petal Equation: Broad Rounded Arc (65-90 deg), Near-Zero Twist, Subtle u>0.85 Lip Curl */
+  function evalPetalPoint(P,u,v){
+    // Broad rounded petal width profile: narrow base -> plump wide overlapping shoulders
+    var widthProfile=0.30+0.70*Math.pow(Math.sin(u*Math.PI*0.62),0.72);
+    // Near-zero twist (only tiny 0.08-0.14 clasp on innermost heart; 0 on mid/outer to eliminate pinwheel look)
+    var ang=P.theta+v*P.halfArc*widthProfile+P.twist*u;
+
+    // Rounded top arc silhouette (gentle heart-arc curvature at shoulders so petals read as lush broad crescents)
+    var topArch=1.0-0.15*Math.pow(Math.abs(v),2.35)-0.022*Math.exp(-v*v*18)*P.t;
+
+    // Upward high-cup chalice radial & vertical profile (no umbrella droop!)
+    var r=P.rBase+P.openR*Math.pow(u,1.18)+P.belly*Math.sin(u*Math.PI*0.92)-P.inwardTip*Math.pow(u,2.4);
+    var y=P.yBase+P.height*Math.sin(u*Math.PI*0.56)*topArch;
+
+    // Spoon-like cup concavity: center rounds smoothly outward while side margins hug inner petals
+    var cupOut=(1-v*v)*P.cup*Math.sin(u*Math.PI*0.88);
+    r+=cupOut;
+
+    // Subtle natural lip roll ONLY on the topmost 15% (u > 0.85)
+    if(u>0.85){
+      var cu=(u-0.85)/0.15;
+      var cu2=cu*cu;
+      var lipMask=0.52+0.48*(1-v*v);
+      r+=P.lipCurl*cu2*lipMask;
+      y-=P.lipCurl*cu2*lipMask*0.38;
+    }
+
+    // Ultra-subtle organic micro-wave so petals feel alive without distorting the clean rounded arc
+    var microWave=Math.sin(v*Math.PI*2.2+P.phase)*0.014*Math.pow(u,2.6)*P.t;
+    r+=microWave;
+    y+=microWave*0.35;
+
+    return[r*Math.cos(ang),y,r*Math.sin(ang)];
+  }
+
+  function evalPetalNormal(P,u,v){
+    var eps=0.012;
+    var u0=Math.max(0,u-eps),u1=Math.min(1,u+eps);
+    var v0=Math.max(-1,v-eps),v1=Math.min(1,v+eps);
+    var pu0=evalPetalPoint(P,u0,v),pu1=evalPetalPoint(P,u1,v);
+    var pv0=evalPetalPoint(P,u,v0),pv1=evalPetalPoint(P,u,v1);
+    var dux=pu1[0]-pu0[0],duy=pu1[1]-pu0[1],duz=pu1[2]-pu0[2];
+    var dvx=pv1[0]-pv0[0],dvy=pv1[1]-pv0[1],dvz=pv1[2]-pv0[2];
+    var nx=duy*dvz-duz*dvy,ny=duz*dvx-dux*dvz,nz=dux*dvy-duy*dvx;
+    var len=Math.hypot(nx,ny,nz)||1;
+    nx/=len;ny/=len;nz/=len;
+    if(ny<-0.25){nx=-nx;ny=-ny;nz=-nz}
+    return[nx,ny,nz];
+  }
+
+  /* 3-Zone High-Cupped Rose Architecture (28 Petals, Fibonacci Golden Angle 137.508 deg) */
+  function buildPetalParams(count){
+    var GOLDEN_ANGLE=137.507764*Math.PI/180,arr=[];
+    for(var i=0;i<count;i++){
+      var t=i/(count-1);
+      var v1=Math.sin(i*2.39996),v2=Math.cos(i*1.61803);
+      var rBase,openR,height,yBase,halfArc,twist,belly,inwardTip,cup,lipCurl;
+
+      if(i<9){
+        // Zone 1: Inner High-Centered Heart (9 petals) - upright, tall, tightly clasped bud
+        var s=i/8;
+        rBase=0.045+0.195*s;
+        openR=0.06+0.20*s;
+        height=1.10+0.09*Math.sin(s*Math.PI)+v2*0.025;
+        yBase=-0.34-0.08*s;
+        halfArc=0.79-0.07*s; // ~82-90 deg broad embracing arc
+        twist=0.14*(1-s);    // only 0.00-0.14 rad delicate clasp at very center
+        belly=0.10+0.04*s;
+        inwardTip=0.08*(1-s*0.65);
+        cup=0.07;
+        lipCurl=0.02+0.05*s;
+      }else if(i<20){
+        // Zone 2: Mid Deep-Cup Petals (11 petals) - lush upward chalice, subtle lip curl at u > 0.85
+        var s2=(i-9)/10;
+        rBase=0.25+0.16*s2;
+        openR=0.28+0.34*s2+v1*0.025;
+        height=1.18-0.06*s2+v2*0.025;
+        yBase=-0.43-0.06*s2;
+        halfArc=0.72-0.08*s2; // ~73-82 deg broad overlapping petals
+        twist=0.0;            // zero twist for poised symmetry
+        belly=0.13+0.03*s2;
+        inwardTip=0.02*(1-s2);
+        cup=0.11;
+        lipCurl=0.09+0.09*s2;
+      }else{
+        // Zone 3: Outer Cradling Petals (8 petals) - open 35-55 deg upward cradle, never drooping umbrella
+        var s3=(i-20)/Math.max(1,count-21);
+        rBase=0.41+0.10*s3;
+        openR=0.64+0.34*s3+v1*0.03;
+        height=1.08-0.12*s3+v2*0.025;
+        yBase=-0.49-0.04*s3;
+        halfArc=0.64-0.06*s3; // ~66-73 deg generous wide cradling petals
+        twist=0.0;            // zero twist
+        belly=0.12;
+        inwardTip=0.0;
+        cup=0.12;
+        lipCurl=0.18+0.08*s3;
+      }
+
+      arr.push({
+        t:t,
+        theta:i*GOLDEN_ANGLE,
+        rBase:rBase,
+        openR:openR,
+        height:height,
+        yBase:yBase,
+        halfArc:halfArc,
+        twist:twist,
+        belly:belly,
+        inwardTip:inwardTip,
+        cup:cup,
+        lipCurl:lipCurl,
+        phase:i*1.73+v1*0.4,
+        delay:t*1.28,
+        spin:0.28*(1-t*0.65)
+      });
+    }
+    return arr;
+  }
+
+  function initThreeRose(){
+    if(!window.THREE)return false;
+    var renderer;
+    try{
+      renderer=new THREE.WebGLRenderer({canvas:roseCanvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+    }catch(e){return false}
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setClearColor(0x000000,0);
+    renderer.outputEncoding=THREE.sRGBEncoding;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.02;
+
+    var scene=new THREE.Scene();
+    // Classic 28 deg macro telephoto FOV at ~33 deg 3/4 side-elevated angle
+    var camera=new THREE.PerspectiveCamera(28,1,.1,60);
+    camera.position.set(0,3.25,dist);
+
+    var rose=new THREE.Group();
+    rose.position.set(0,.16,0);
+    scene.add(rose);
+
+    function halton(idx,base){
+      var f=1,r=0,i=idx;
+      while(i>0){f/=base;r+=f*(i%base);i=Math.floor(i/base)}
+      return r;
+    }
+
+    /* 28 Broad Overlapping Petals · Quasi-Random Halton Velvet + Silky Top-Arc Moonlight (~20,700 pts) */
+    var PETAL_COUNT=28;
+    var petalList=buildPetalParams(PETAL_COUNT);
+    var positions=[],normals=[],metas=[],styles=[];
+
+    function pushParticle(P,u,v,size,alpha,kind){
+      var pt=evalPetalPoint(P,u,v);
+      var nm=evalPetalNormal(P,u,v);
+      positions.push(pt[0],pt[1],pt[2]);
+      normals.push(nm[0],nm[1],nm[2]);
+      metas.push(P.delay,P.spin,P.t,u);
+      styles.push(size,alpha,Math.random()*6.28318,kind);
+    }
+
+    for(var i=0;i<PETAL_COUNT;i++){
+      var P=petalList[i];
+      var budget=Math.round(520+440*Math.pow(P.t,0.82));
+      var nMist=Math.round(budget*0.72);
+      var nLipGlow=Math.round(budget*0.23);
+      var nSparkle=Math.max(4,budget-nMist-nLipGlow);
+
+      var shiftU=Math.random(),shiftV=Math.random();
+
+      // a) 72% Fine Clean Velvet Mist: uniform Halton surface coverage, smoothly denser toward top arc
+      for(var m=0;m<nMist;m++){
+        var hu=(halton(m+17,2)+shiftU)%1;
+        var hv=(halton(m+17,3)+shiftV)%1;
+        var u=clamp01(0.08+0.92*Math.pow(hu,0.58)+(Math.random()-0.5)*0.026);
+        var vSigned=hv*2-1;
+        var v=Math.max(-1,Math.min(1,vSigned+(Math.random()-0.5)*0.032));
+        var rootFade=smoothstep(0.08,0.42,u);
+        var topArc=smoothstep(0.72,1.0,u);
+        var sideSoft=1.0-0.25*Math.pow(Math.abs(v),2.6);
+        var size=0.92+Math.random()*0.58+topArc*0.18;
+        var alpha=(0.052+0.072*topArc)*rootFade*sideSoft;
+        pushParticle(P,u,v,size,alpha,0.0);
+      }
+
+      // b) 23% Silky Top-Arc Moonlight Glow: fine particles concentrated smoothly across upper rounded lip
+      for(var s=0;s<nLipGlow;s++){
+        var suRaw=(halton(s+nMist+53,2)+shiftU*1.37)%1;
+        var svRaw=(halton(s+nMist+53,3)+shiftV*1.71)%1;
+        // Smooth concentration in upper 30% rounded crescent lip (not a 1px hard line)
+        var su=clamp01(0.62+0.38*Math.pow(suRaw,0.44)+(Math.random()-0.5)*0.022);
+        var sv=Math.max(-0.99,Math.min(0.99,(svRaw*2-1)+(Math.random()-0.5)*0.03));
+        var arcBoost=smoothstep(0.74,1.0,su);
+        var shoulderSoft=1.0-0.32*Math.pow(Math.abs(sv),2.8);
+        var sSize=0.46+Math.random()*0.32;
+        var sAlpha=(0.14+0.30*arcBoost)*shoulderSoft;
+        pushParticle(P,su,sv,sSize,sAlpha,1.0);
+      }
+
+      // c) 5% Crystalline Lip Sparkles: delicate clear glints along curled upper lip
+      for(var k=0;k<nSparkle;k++){
+        var kuRaw=(halton(k+911,2)+shiftU*2.13)%1;
+        var kvRaw=(halton(k+911,3)+shiftV*2.41)%1;
+        var ku=clamp01(0.84+0.16*Math.pow(kuRaw,0.65)+(Math.random()-0.5)*0.018);
+        var kv=Math.max(-0.92,Math.min(0.92,(kvRaw*2-1)+(Math.random()-0.5)*0.035));
+        var kSize=0.40+Math.random()*0.28;
+        var kAlpha=0.52+0.26*P.t;
+        pushParticle(P,ku,kv,kSize,kAlpha,2.0);
+      }
+    }
+
+    var roseGeo=new THREE.BufferGeometry();
+    roseGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    roseGeo.setAttribute('aNormal',new THREE.Float32BufferAttribute(normals,3));
+    roseGeo.setAttribute('aMeta',new THREE.Float32BufferAttribute(metas,4));
+    roseGeo.setAttribute('aStyle',new THREE.Float32BufferAttribute(styles,4));
+
+    var roseVert=[
+      'attribute vec3 aNormal;',
+      'attribute vec4 aMeta;',
+      'attribute vec4 aStyle;',
+      'uniform float uBloomTime;',
+      'uniform float uTime;',
+      'uniform float uPixelRatio;',
+      'uniform float uFocusDist;',
+      'varying vec3 vWorldNormal;',
+      'varying float vLayerT;',
+      'varying float vU;',
+      'varying float vAlpha;',
+      'varying float vBlur;',
+      'varying float vKind;',
+      'varying float vTwinkle;',
+      'void main(){',
+      '  float delay=aMeta.x;',
+      '  float spin=aMeta.y;',
+      '  float layerT=aMeta.z;',
+      '  float uCoord=aMeta.w;',
+      '  float raw=clamp((uBloomTime-delay)/1.85,0.0,1.0);',
+      '  float e=1.0-pow(1.0-raw,3.0);',
+      '  float s=0.10+0.90*e;',
+      '  float ang=(1.0-e)*spin;',
+      '  float ca=cos(ang),sa=sin(ang);',
+      '  vec3 p=position*s;',
+      '  p=vec3(p.x*ca-p.z*sa, p.y-0.08*(1.0-e), p.x*sa+p.z*ca);',
+      '  float phase=aStyle.z;',
+      '  float drift=0.0034*uCoord;',
+      '  p.x+=sin(uTime*0.55+phase)*drift;',
+      '  p.y+=cos(uTime*0.48+phase*1.13)*drift;',
+      '  vec3 nRot=vec3(aNormal.x*ca-aNormal.z*sa, aNormal.y, aNormal.x*sa+aNormal.z*ca);',
+      '  vWorldNormal=normalize(mat3(modelMatrix)*nRot);',
+      '  vec4 mv=modelViewMatrix*vec4(p,1.0);',
+      '  gl_Position=projectionMatrix*mv;',
+      '  float viewDist=-mv.z;',
+      '  float coc=clamp(abs(viewDist-uFocusDist)/1.75,0.0,1.0);',
+      '  vBlur=coc;',
+      '  float sizeBoost=1.0+coc*0.65;',
+      '  gl_PointSize=aStyle.x*sizeBoost*uPixelRatio*(22.0/max(1.0,viewDist));',
+      '  vLayerT=layerT;',
+      '  vU=uCoord;',
+      '  vKind=aStyle.w;',
+      '  float vis=smoothstep(0.0,0.22,raw);',
+      '  vAlpha=aStyle.y*vis;',
+      '  vTwinkle=aStyle.w>1.5?(0.45+0.55*sin(uTime*0.62+phase)):(0.94+0.06*sin(uTime*0.80+phase));',
+      '}'
+    ].join('\n');
+
+    var roseFrag=[
+      'varying vec3 vWorldNormal;',
+      'varying float vLayerT;',
+      'varying float vU;',
+      'varying float vAlpha;',
+      'varying float vBlur;',
+      'varying float vKind;',
+      'varying float vTwinkle;',
+      'void main(){',
+      '  if(vAlpha<=0.002) discard;',
+      '  vec2 uv=gl_PointCoord-vec2(0.5);',
+      '  float d=length(uv);',
+      '  if(d>0.5) discard;',
+      '  // Soft Gaussian feathered glow spot',
+      '  float k=mix(8.2,5.2,vBlur);',
+      '  float edgeCut=exp(-0.25*k);',
+      '  float spot=max(0.0,(exp(-d*d*k)-edgeCut)/(1.0-edgeCut));',
+      '  // Clean luminous top-side lighting (never muddy or dark)',
+      '  vec3 N=normalize(vWorldNormal);',
+      '  vec3 L=normalize(vec3(0.35,0.86,0.38));',
+      '  float lit=clamp(dot(N,L)*0.44+0.62,0.0,1.0);',
+      '  // Pure luminous palette: Ivory (#faf7f0), Pearl (#f6f4ef), Moonlight Lip, Champagne Heart (#ecd09b), Clean Pale Silver-Blue Shadow',
+      '  vec3 ivory=vec3(0.980,0.969,0.941);',
+      '  vec3 pearl=vec3(0.965,0.957,0.937);',
+      '  vec3 moonlight=vec3(0.972,0.982,1.000);',
+      '  vec3 champagne=vec3(0.925,0.816,0.608);',
+      '  vec3 cleanShadow=vec3(0.682,0.733,0.816);',
+      '  vec3 baseTone=mix(ivory,pearl,smoothstep(0.25,0.90,vLayerT));',
+      '  // Gentle warm champagne glow nestled deep inside the high bud heart',
+      '  float heartMask=(1.0-smoothstep(0.0,0.40,vLayerT))*(1.0-smoothstep(0.30,0.95,vU)*0.55);',
+      '  baseTone=mix(baseTone,champagne,heartMask*0.64);',
+      '  // Smooth silky moonlight highlight along each broad petal top arc',
+      '  float topLip=smoothstep(0.78,1.0,vU);',
+      '  vec3 litTone=mix(baseTone,moonlight,topLip*0.62);',
+      '  vec3 col=mix(cleanShadow,litTone,smoothstep(0.05,0.85,lit+topLip*0.26));',
+      '  if(vKind>1.5) col=mix(moonlight,champagne,0.16);',
+      '  float dofFade=1.0-vBlur*0.32;',
+      '  float alpha=spot*vAlpha*vTwinkle*dofFade;',
+      '  gl_FragColor=vec4(col,alpha);',
+      '}'
+    ].join('\n');
+
+    var roseMat=new THREE.ShaderMaterial({
+      uniforms:{
+        uBloomTime:{value:0},
+        uTime:{value:0},
+        uPixelRatio:{value:Math.min(window.devicePixelRatio||1,2)},
+        uFocusDist:{value:6.2}
+      },
+      vertexShader:roseVert,
+      fragmentShader:roseFrag,
+      transparent:true,
+      depthWrite:false,
+      depthTest:true,
+      blending:THREE.NormalBlending
+    });
+    var rosePoints=new THREE.Points(roseGeo,roseMat);
+    rose.add(rosePoints);
+
+    /* Sparse Distant Warm-Gold Background Micro-Dust */
+    var bgPos=[],bgSizes=[],bgPhases=[];
+    for(var bd=0;bd<55;bd++){
+      var ba=Math.random()*Math.PI*2,br=2.0+Math.random()*2.6;
+      bgPos.push(Math.cos(ba)*br,-1.2+Math.random()*3.2,Math.sin(ba)*br-1.8);
+      bgSizes.push(0.55+Math.random()*0.65);
+      bgPhases.push(Math.random()*6.283);
+    }
+    var bgGeo=new THREE.BufferGeometry();
+    bgGeo.setAttribute('position',new THREE.Float32BufferAttribute(bgPos,3));
+    bgGeo.setAttribute('aSize',new THREE.Float32BufferAttribute(bgSizes,1));
+    bgGeo.setAttribute('aPhase',new THREE.Float32BufferAttribute(bgPhases,1));
+    var bgMat=new THREE.ShaderMaterial({
+      uniforms:{uOpacity:{value:0},uTime:{value:0},uPixelRatio:{value:Math.min(window.devicePixelRatio||1,2)}},
+      vertexShader:[
+        'attribute float aSize;',
+        'attribute float aPhase;',
+        'uniform float uTime;',
+        'uniform float uPixelRatio;',
+        'varying float vTw;',
+        'void main(){',
+        '  vec3 p=position;',
+        '  p.y+=sin(uTime*0.25+aPhase)*0.08;',
+        '  vec4 mv=modelViewMatrix*vec4(p,1.0);',
+        '  gl_Position=projectionMatrix*mv;',
+        '  gl_PointSize=aSize*uPixelRatio*(16.0/max(1.0,-mv.z));',
+        '  vTw=0.55+0.45*sin(uTime*0.65+aPhase);',
+        '}'
+      ].join('\n'),
+      fragmentShader:[
+        'uniform float uOpacity;',
+        'varying float vTw;',
+        'void main(){',
+        '  float d=distance(gl_PointCoord,vec2(0.5));',
+        '  if(d>0.5) discard;',
+        '  float a=smoothstep(0.5,0.05,d)*vTw*uOpacity;',
+        '  gl_FragColor=vec4(0.91,0.78,0.54,a);',
+        '}'
+      ].join('\n'),
+      transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+    });
+    var bgDust=new THREE.Points(bgGeo,bgMat);
+    scene.add(bgDust);
+
+    resizeHandler=function(){
+      var r=roseCanvas.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      renderer.setSize(r.width,r.height,false);
+      camera.aspect=r.width/r.height;
+      camera.updateProjectionMatrix();
+    };
+    resizeHandler();
+
+    function animate(now){
+      if(document.hidden){roseLast=now;requestAnimationFrame(animate);return}
+      try{
+        var t=(now-roseStart)/1000;
+        var dt=Math.min(.05,(now-roseLast)/1000);roseLast=now;
+        if(autoRotate&&!drag&&now>resume)ty+=dt*.085;
+        cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;dist+=(tdist-dist)*.08;
+
+        var isSB=screenEl.classList.contains('standby')||window.matchMedia('(orientation:landscape) and (max-height:540px)').matches;
+        rose.position.y=isSB?-.06:.18;
+        rose.rotation.set(cx,cy,-.02);
+        // Classic 33 deg 3/4 side-elevated macro framing showing high-cupped profile + layered white arcs
+        camera.position.set(0,isSB?2.85:3.30,dist);
+        camera.lookAt(0,isSB?.10:.14,0);
+
+        roseMat.uniforms.uBloomTime.value=t;
+        roseMat.uniforms.uTime.value=now*0.001;
+        roseMat.uniforms.uFocusDist.value=camera.position.length();
+
+        bgMat.uniforms.uTime.value=now*0.001;
+        bgMat.uniforms.uOpacity.value=0.14*clamp01((t-1.4)/2.2);
+        bgDust.rotation.y=now*0.000018;
+
+        renderer.render(scene,camera);
+        roseLoading.classList.add('hide');
+        requestAnimationFrame(animate);
+      }catch(err){
+        initCanvas2DRose();
+      }
+    }
+    requestAnimationFrame(animate);
+    return true;
+  }
+
+  /* Offline / No-WebGL Canvas 2D Pure-Particle Fallback */
+  function initCanvas2DRose(){
+    var ctx=roseCanvas.getContext('2d');
+    if(!ctx){roseLoading.textContent='STATIC MODE';return}
+    var petalList=buildPetalParams(28),pts=[];
+    for(var i=0;i<petalList.length;i++){
+      var P=petalList[i];
+      for(var j=0;j<32;j++){
+        var isLip=j<16;
+        var u=isLip?(0.84+Math.random()*0.16):(0.25+Math.random()*0.72);
+        var v=isLip?(-1+(j/15)*2):(Math.random()*2-1);
+        var pt=evalPetalPoint(P,u,v);
+        pts.push({x:pt[0],y:pt[1],z:pt[2],a:isLip?0.56:0.18,r:isLip?1.1:0.75,delay:P.delay,t:P.t});
+      }
+    }
+    var cw=300,ch=300,dpr=1;
+    resizeHandler=function(){
+      var r=roseCanvas.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      dpr=Math.min(window.devicePixelRatio||1,2);cw=r.width;ch=r.height;
+      roseCanvas.width=Math.round(cw*dpr);roseCanvas.height=Math.round(ch*dpr);
+    };
+    resizeHandler();
+    function draw2D(now){
+      if(document.hidden){roseLast=now;requestAnimationFrame(draw2D);return}
+      var t=(now-roseStart)/1000,dt=Math.min(.05,(now-roseLast)/1000);roseLast=now;
+      if(autoRotate&&!drag&&now>resume)ty+=dt*.085;
+      cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+      var cosY=Math.cos(cy),sinY=Math.sin(cy),tilt=0.56+cx*.6,scale=Math.min(cw,ch)*0.25;
+      var ox=cw*0.5,oy=ch*0.46;
+      for(var i=0;i<pts.length;i++){
+        var pt=pts[i],raw=clamp01((t-pt.delay)/1.8);if(raw<=0)continue;
+        var e=easeOutCubic(raw),s=0.12+0.88*e;
+        var px=pt.x*s,py=pt.y*s,pz=pt.z*s;
+        var rx=px*cosY-pz*sinY,rz=px*sinY+pz*cosY;
+        var ry=py*Math.cos(tilt)-rz*Math.sin(tilt),dz=py*Math.sin(tilt)+rz*Math.cos(tilt);
+        var persp=4.2/(4.2-dz*0.42);
+        var rgb=pt.t<0.32?'236,208,155':'250,247,240';
+        ctx.fillStyle='rgba('+rgb+','+(pt.a*raw).toFixed(2)+')';
+        ctx.beginPath();ctx.arc(ox+rx*scale*persp,oy-ry*scale*persp,pt.r*persp,0,Math.PI*2);ctx.fill();
+      }
+      roseLoading.classList.add('hide');
+      requestAnimationFrame(draw2D);
+    }
+    requestAnimationFrame(draw2D);
+  }
+
+  if(!initThreeRose()){initCanvas2DRose()}
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
