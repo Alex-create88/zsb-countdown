@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zsb-countdown-v7';
+const CACHE_NAME = 'zsb-countdown-v8';
 
 const PRECACHE_URLS = [
   './',

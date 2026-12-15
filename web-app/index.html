@@ -13,9 +13,11 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="prefetch" href="sw.js" as="script">
+<script>document.documentElement.classList.add('js-reveal');setTimeout(function(){document.documentElement.classList.add('revealed')},2600);</script>
 <style>
 :root{
   --bg-base:#07090d;
+  --bg-rgb:7,9,13;
   --bg-surface:rgba(255,255,255,.024);
   --bg-surface-hover:rgba(255,255,255,.046);
   --hairline:rgba(255,255,255,.055);
@@ -34,21 +36,25 @@
 }
 html[data-time-theme="dawn"]{
   --bg-base:#070a0e;
+  --bg-rgb:7,10,14;
   --glow-a:rgba(128,166,188,.12);
   --glow-b:rgba(198,178,138,.06);
 }
 html[data-time-theme="day"]{
   --bg-base:#07090d;
+  --bg-rgb:7,9,13;
   --glow-a:rgba(148,160,178,.09);
   --glow-b:rgba(208,182,132,.08);
 }
 html[data-time-theme="dusk"]{
   --bg-base:#08090c;
+  --bg-rgb:8,9,12;
   --glow-a:rgba(214,162,102,.12);
   --glow-b:rgba(130,142,162,.07);
 }
 html[data-time-theme="night"]{
   --bg-base:#000000;
+  --bg-rgb:0,0,0;
   --bg-surface:rgba(255,255,255,.02);
   --glow-a:rgba(190,155,100,.038);
   --glow-b:rgba(90,105,125,.024);
@@ -118,7 +124,7 @@ header p{margin-top:6px;font-size:11.5px;color:var(--muted);letter-spacing:.4px}
 
 .scroll{
   position:relative;z-index:2;height:100%;overflow-y:auto;scrollbar-width:none;
-  padding:0 0 calc(122px + env(safe-area-inset-bottom))
+  padding:0 0 calc(96px + env(safe-area-inset-bottom))
 }
 .scroll::-webkit-scrollbar{display:none}
 
@@ -128,13 +134,14 @@ header p{margin-top:6px;font-size:11.5px;color:var(--muted);letter-spacing:.4px}
 }
 #roseCanvas{
   position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;
-  touch-action:none;cursor:grab
+  touch-action:pan-y;cursor:grab
 }
+.screen.standby #roseCanvas{touch-action:none}
 #roseCanvas:active{cursor:grabbing}
 .rose-loading{
   position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
   padding-bottom:70px;color:rgba(218,224,232,.48);
-  font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;pointer-events:none
+  font-size:10px;letter-spacing:.3em;pointer-events:none
 }
 .rose-loading.hide{display:none}
 
@@ -142,13 +149,10 @@ header p{margin-top:6px;font-size:11.5px;color:var(--muted);letter-spacing:.4px}
 .hero-fade{
   position:absolute;left:0;right:0;bottom:0;height:60%;z-index:3;pointer-events:none;
   background:linear-gradient(180deg,
-    rgba(7,9,13,0) 0%,
-    rgba(7,9,13,.38) 38%,
+    rgba(var(--bg-rgb),0) 0%,
+    rgba(var(--bg-rgb),.4) 38%,
     var(--bg-base) 96%
   )
-}
-html[data-time-theme="night"] .hero-fade{
-  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.45) 40%,#000000 96%)
 }
 
 .hero-top{
@@ -189,7 +193,8 @@ html[data-time-theme="night"] .hero-fade{
 
 /* Borderless floating precision countdown */
 .countdown-float{
-  position:absolute;z-index:5;left:18px;right:18px;bottom:8px;pointer-events:none
+  position:absolute;z-index:5;left:18px;right:18px;bottom:8px;pointer-events:none;
+  text-shadow:0 2px 16px rgba(0,0,0,.6),0 0 2px rgba(0,0,0,.35)
 }
 .cd-kicker{
   display:flex;align-items:center;justify-content:space-between;
@@ -231,10 +236,10 @@ html[data-time-theme="night"] .hero-fade{
 .vernier-wrap{margin-top:12px}
 .vernier-meta{
   display:flex;align-items:center;justify-content:space-between;
-  font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;
+  font-size:10px;letter-spacing:.04em;
   color:var(--muted);margin-bottom:6px
 }
-.vernier-meta b{color:var(--gold);font-weight:500}
+.vernier-meta b{color:var(--gold);font-weight:500;font-family:var(--mono);margin-left:3px}
 .tick-bar{
   display:flex;align-items:flex-end;justify-content:space-between;height:12px;gap:2px
 }
@@ -270,13 +275,11 @@ html[data-time-theme="night"] .hero-fade{
 .task-section{margin-top:16px}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}
 .sec-title{font-size:15px;font-weight:500;letter-spacing:-.2px}
-.sec-sub{margin-top:2px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--muted)}
-.task-vernier-box{width:128px;flex-shrink:0}
-.task-vernier-box .vernier-meta{margin-bottom:4px;justify-content:flex-end;gap:6px}
-.task-vernier-box .tick-bar{height:9px}
-.task-vernier-box .tick-bar i{height:5px}
-.task-vernier-box .tick-bar i.major{height:7px}
-.task-vernier-box .tick-bar i.cursor{height:9px}
+.sec-sub{margin-top:3px;font-size:10.5px;letter-spacing:.02em;color:var(--muted)}
+.task-progress{width:92px;flex-shrink:0;text-align:right}
+.task-progress b{display:block;margin-bottom:6px;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--gold);font-variant-numeric:tabular-nums}
+.task-line{height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.task-line i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#a2834d,#e6cf9f);transition:width .45s cubic-bezier(.22,1,.36,1)}
 
 .date-nav{
   display:flex;align-items:center;justify-content:space-between;
@@ -380,15 +383,14 @@ html[data-time-theme="night"] .hero-fade{
 .floating-dock{
   position:absolute;z-index:20;left:0;right:0;bottom:0;
   padding:16px 14px calc(13px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(7,9,13,0) 0%,rgba(7,9,13,.86) 36%,var(--bg-base) 100%)
-}
-html[data-time-theme="night"] .floating-dock{
-  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.9) 36%,#000000 100%)
+  background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 0%,rgba(var(--bg-rgb),.88) 38%,var(--bg-base) 100%)
 }
 .subject-bar{
-  display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;
-  margin-bottom:8px;padding:0 2px
+  display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  padding:0 2px;max-height:0;margin-bottom:0;opacity:0;transform:translateY(6px);pointer-events:none;
+  transition:max-height .3s cubic-bezier(.22,1,.36,1),margin .3s cubic-bezier(.22,1,.36,1),opacity .22s ease,transform .3s cubic-bezier(.22,1,.36,1)
 }
+.floating-dock.composing .subject-bar{max-height:40px;margin-bottom:8px;opacity:1;transform:none;pointer-events:auto}
 .subject-bar::-webkit-scrollbar{display:none}
 .subj-chip{
   flex-shrink:0;display:inline-flex;align-items:center;gap:5px;
@@ -473,7 +475,7 @@ html[data-time-theme="night"] .floating-dock{
 /* Toast */
 .toast{
   position:absolute;z-index:40;left:16px;right:16px;
-  bottom:calc(102px + env(safe-area-inset-bottom));
+  bottom:calc(80px + env(safe-area-inset-bottom));
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:10px 12px 10px 14px;border-radius:14px;
   background:rgba(16,19,26,.9);border:1px solid var(--hairline-strong);
@@ -512,7 +514,7 @@ html[data-time-theme="night"] .floating-dock{
   background:rgba(255,255,255,.04);color:var(--ink-2);cursor:pointer;font-size:14px
 }
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.field label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
+.field label{display:block;font-size:10.5px;letter-spacing:.02em;color:var(--muted);margin-bottom:5px}
 .modal-input,.json-area{
   width:100%;border-radius:10px;border:1px solid var(--hairline-strong);
   background:rgba(255,255,255,.035);color:var(--ink);font-family:var(--mono);font-size:11.5px;
@@ -532,6 +534,27 @@ html[data-time-theme="night"] .floating-dock{
 .modal-foot{margin-top:9px;font-size:10px;color:var(--muted);text-align:center}
 
 .note{margin-top:16px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+
+/* Unified thin-line SVG icon system */
+.ico{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ctrl-btn .ico{width:15px;height:15px}
+.tk .ico{width:12px;height:12px;stroke-width:2.2}
+.td .ico{width:13px;height:13px}
+.nav-arrow .ico{width:16px;height:16px;stroke-width:1.6}
+.add-btn{display:flex;align-items:center;justify-content:center}
+.add-btn .ico{width:16px;height:16px;stroke-width:1.8}
+.quote-hint .ico{width:12px;height:12px}
+
+/* Gentle entrance choreography after the rose begins to bloom */
+html.js-reveal .countdown-float,
+html.js-reveal .greet-block,
+html.js-reveal .task-section{
+  opacity:0;transform:translateY(10px);
+  transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)
+}
+html.js-reveal.revealed .countdown-float{opacity:1;transform:none}
+html.js-reveal.revealed .greet-block{opacity:1;transform:none;transition-delay:.14s}
+html.js-reveal.revealed .task-section{opacity:1;transform:none;transition-delay:.28s}
 
 @media(max-width:480px){
   body{padding:0;background:var(--bg-base)}
@@ -567,6 +590,7 @@ html[data-time-theme="night"] .floating-dock{
   .screen .countdown-float,
   .screen .hero-fade{display:none}
   .screen .hero{flex:1;height:100%;width:50%}
+  .screen #roseCanvas{touch-action:none}
   .screen .standby-clock-panel{display:flex;flex:1;width:50%;padding-left:16px;padding-right:calc(24px + env(safe-area-inset-right))}
 }
 
@@ -593,7 +617,7 @@ html[data-time-theme="night"] .floating-dock{
         <!-- Full-bleed borderless Hero -->
         <section class="hero" id="hero">
           <canvas id="roseCanvas"></canvas>
-          <div class="rose-loading" id="roseLoading">INITIALIZING MACRO ROSE…</div>
+          <div class="rose-loading" id="roseLoading">白玫瑰正在苏醒</div>
           <div class="hero-fade" aria-hidden="true"></div>
 
           <div class="hero-top">
@@ -602,17 +626,14 @@ html[data-time-theme="night"] .floating-dock{
               <input type="date" class="date-picker" id="targetDatePicker" aria-label="选择考试日期" title="修改考试日期">
             </div>
             <div class="hero-actions">
-              <button type="button" class="ctrl-btn" id="standbyBtn" title="书桌 StandBy 模式">⛶</button>
-              <button type="button" class="ctrl-btn" id="rotateRose" title="暂停或继续旋转">Ⅱ</button>
-              <button type="button" class="ctrl-btn" id="replayRose" title="重播绽放">↻</button>
-              <button type="button" class="ctrl-btn" id="openSettingsBtn" title="设置与 JSON 备份">⚙</button>
+              <button type="button" class="ctrl-btn" id="standbyBtn" title="书桌 StandBy 模式" aria-label="StandBy 模式"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="11" rx="2.5"/><path d="M9 20.5h6"/></svg></button>
+              <button type="button" class="ctrl-btn" id="openSettingsBtn" title="设置与数据同步" aria-label="设置"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7.5h9.5M18.5 7.5H20M4 16.5h3.5M12.5 16.5H20"/><circle cx="16" cy="7.5" r="2.3"/><circle cx="10" cy="16.5" r="2.3"/></svg></button>
             </div>
           </div>
 
           <div class="countdown-float">
             <div class="cd-kicker">
               <span id="countTitle">DAY <b id="monoDay">---</b> · GD-ZSB 2027</span>
-              <span id="themeBadge">STUDIO</span>
             </div>
             <div class="cd-row">
               <div class="cd-days">
@@ -629,8 +650,8 @@ html[data-time-theme="night"] .floating-dock{
             </div>
             <div class="vernier-wrap">
               <div class="vernier-meta">
-                <span>PREP PROGRESS · <b id="prepPct">0%</b></span>
-                <span id="prepStage">FOUNDATION</span>
+                <span>备考进度<b id="prepPct">0%</b></span>
+                <span id="prepStage">打基础</span>
               </div>
               <div class="tick-bar" id="prepTickBar" aria-hidden="true"></div>
             </div>
@@ -639,16 +660,16 @@ html[data-time-theme="night"] .floating-dock{
 
         <!-- StandBy Right Panel (visible in StandBy / Landscape mode) -->
         <aside class="standby-clock-panel" id="standbyPanel" aria-label="StandBy 桌面时钟">
-          <div class="sb-tag">STANDBY · GD-ZSB 2027</div>
+          <div class="sb-tag">GD-ZSB 2027</div>
           <div class="sb-clock" id="sbClock">00:00:00</div>
           <div class="sb-date" id="sbDate">---</div>
           <div class="sb-divider"></div>
           <div class="sb-cd-row">
             <span class="sb-days" id="sbDays">---</span>
-            <span class="sb-days-lbl">DAYS TO EXAM</span>
+            <span class="sb-days-lbl">天 · 距离开考</span>
           </div>
           <div class="sb-hms" id="sbHms">00H : 00M : 00S</div>
-          <button type="button" class="sb-exit" id="exitStandbyBtn">EXIT STANDBY</button>
+          <button type="button" class="sb-exit" id="exitStandbyBtn">退出</button>
         </aside>
 
         <!-- Main Content -->
@@ -661,7 +682,7 @@ html[data-time-theme="night"] .floating-dock{
             <div class="quote-line" id="quoteBtn" role="button" tabindex="0" title="点击切换励志语录">
               <span class="quote-mark">“</span>
               <span class="quote-text" id="quote">星光不问赶路人，时光不负有心人。</span>
-              <span class="quote-hint">↻</span>
+              <span class="quote-hint"><svg class="ico" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></span>
             </div>
           </div>
 
@@ -669,21 +690,21 @@ html[data-time-theme="night"] .floating-dock{
             <div class="sec-head">
               <div>
                 <div class="sec-title" id="taskTitle">今日任务</div>
-                <div class="sec-sub" id="taskSummary">DONE 0 / 0</div>
+                <div class="sec-sub" id="taskSummary">已完成 0 / 0</div>
               </div>
-              <div class="task-vernier-box">
-                <div class="vernier-meta"><span>DAILY</span><b id="taskPct">0%</b></div>
-                <div class="tick-bar" id="taskTickBar" aria-hidden="true"></div>
+              <div class="task-progress">
+                <b id="taskPct">0%</b>
+                <div class="task-line"><i id="taskLineFill"></i></div>
               </div>
             </div>
 
             <div class="date-nav">
-              <button type="button" class="nav-arrow" id="prevDay" aria-label="前一天">‹</button>
+              <button type="button" class="nav-arrow" id="prevDay" aria-label="前一天"><svg class="ico" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
               <div class="date-center" id="taskDateCenter" title="点击回到今天">
                 <b id="dateLabel"></b>
                 <span id="dateWeek"></span>
               </div>
-              <button type="button" class="nav-arrow" id="nextDay" aria-label="后一天">›</button>
+              <button type="button" class="nav-arrow" id="nextDay" aria-label="后一天"><svg class="ico" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
             </div>
 
             <div class="carry-bar" id="carryBar" hidden>
@@ -697,11 +718,11 @@ html[data-time-theme="night"] .floating-dock{
       </div>
 
       <!-- Floating Frosted Bottom Input Dock -->
-      <div class="floating-dock">
+      <div class="floating-dock" id="floatingDock">
         <div class="subject-bar" id="subjectBar"></div>
         <div class="input-glass">
           <input class="add-input" id="taskInput" placeholder="写下今天要完成的事…" maxlength="48">
-          <button type="button" class="add-btn" id="addTask" title="添加任务">＋</button>
+          <button type="button" class="add-btn" id="addTask" title="添加任务" aria-label="添加任务"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
         </div>
       </div>
 
@@ -720,16 +741,16 @@ html[data-time-theme="night"] .floating-dock{
           </div>
           <div class="field-grid">
             <div class="field">
-              <label for="settingStartDate">START DATE · 备考起点</label>
+              <label for="settingStartDate">备考起点</label>
               <input type="date" class="modal-input" id="settingStartDate">
             </div>
             <div class="field">
-              <label for="settingTargetDate">EXAM DATE · 考试日 08:30</label>
+              <label for="settingTargetDate">考试日（08:30 开考）</label>
               <input type="date" class="modal-input" id="settingTargetDate">
             </div>
           </div>
           <div class="field">
-            <label for="backupJsonText">JSON SYNC · iPhone / Android 剪贴板同步</label>
+            <label for="backupJsonText">数据同步（iPhone / 安卓互通）</label>
             <textarea class="json-area" id="backupJsonText" spellcheck="false" placeholder="点击下方「复制 JSON」生成备份，或粘贴 JSON 后点击「导入恢复」…"></textarea>
           </div>
           <div class="modal-btns">
@@ -749,6 +770,9 @@ html[data-time-theme="night"] .floating-dock{
 <script src="assets/three.min.js"></script>
 <script>
 (function(){
+  setTimeout(function(){document.documentElement.classList.add('revealed')},(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)?0:900);
+  var ICON_CHECK='<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  var ICON_CLOSE='<svg class="ico" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
   var DEFAULT_TARGET='2027-03-27';
   var DEFAULT_START='2026-09-01';
   var SUBJECTS=[
@@ -832,9 +856,7 @@ html[data-time-theme="night"] .floating-dock{
     }
   }
   var prepTickBar=document.getElementById('prepTickBar');
-  var taskTickBar=document.getElementById('taskTickBar');
   buildTickBar(prepTickBar,40);
-  buildTickBar(taskTickBar,20);
 
   /* Target & Start Dates */
   var savedTarget=lsGet('zsbRoseTargetDate','');
@@ -885,7 +907,7 @@ html[data-time-theme="night"] .floating-dock{
     document.getElementById('d').textContent=days;
     var yearStr=targetDate.slice(0,4);
     countTitle.innerHTML=expired
-      ?'EXAM DAY ARRIVED · <b>08:30</b>'
+      ?'今日开考 · <b>08:30</b>'
       :'DAY <b id="monoDay">'+days+'</b> · GD-ZSB '+yearStr;
 
     setDigit('slotH0',hh[0]);setDigit('slotH1',hh[1]);
@@ -906,11 +928,11 @@ html[data-time-theme="night"] .floating-dock{
     var pct=Math.max(0,Math.min(100,((Date.now()-sMs)/span)*100));
     var rounded=Math.round(pct);
     var daysLeft=Math.max(0,Math.ceil((eMs-Date.now())/86400000));
-    var stage='FOUNDATION';
-    if(Date.now()>=eMs)stage='EXAM DAY';
-    else if(daysLeft<=14)stage='FINAL SPRINT';
-    else if(daysLeft<=60||rounded>=75)stage='SPRINT PHASE';
-    else if(rounded>=40)stage='INTENSIVE';
+    var stage='打基础';
+    if(Date.now()>=eMs)stage='考试日';
+    else if(daysLeft<=14)stage='决胜';
+    else if(daysLeft<=60||rounded>=75)stage='冲刺期';
+    else if(rounded>=40)stage='强化期';
     document.getElementById('prepPct').textContent=rounded+'%';
     document.getElementById('prepStage').textContent=stage;
     updateTickBar(prepTickBar,rounded);
@@ -981,7 +1003,19 @@ html[data-time-theme="night"] .floating-dock{
     renderSubjectBar();
     document.getElementById('taskInput').focus();
   };
+  subjectBar.addEventListener('mousedown',function(e){if(e.target.closest('.subj-chip'))e.preventDefault()});
   renderSubjectBar();
+
+  /* Subject chips only surface while composing, keeping the dock to a single quiet line */
+  var floatingDock=document.getElementById('floatingDock');
+  var taskInputEl=document.getElementById('taskInput');
+  taskInputEl.addEventListener('focus',function(){floatingDock.classList.add('composing')});
+  floatingDock.addEventListener('focusout',function(){
+    setTimeout(function(){
+      var a=document.activeElement;
+      if(a!==taskInputEl&&!floatingDock.contains(a))floatingDock.classList.remove('composing');
+    },180);
+  });
 
   function inferSubject(text){
     if(selectedSubject)return selectedSubject;
@@ -1069,16 +1103,16 @@ html[data-time-theme="night"] .floating-dock{
       var style=color?' style="--card-accent:'+color+'"':'';
       var subjHtml=t.subject?'<div class="task-meta"><span class="task-subj">'+esc(t.subject)+'</span></div>':'';
       return '<div class="task-card'+(t.done?' done':'')+'" data-id="'+t.id+'"'+style+'>'
-        +'<div class="tk">'+(t.done?'✓':'')+'</div>'
+        +'<div class="tk">'+(t.done?ICON_CHECK:'')+'</div>'
         +'<div class="task-body">'+subjHtml+'<div class="tt" title="双击或长按编辑"><span class="tt-text">'+esc(t.text)+'</span></div></div>'
-        +'<div class="td" data-del="'+t.id+'">×</div>'
+        +'<div class="td" data-del="'+t.id+'" aria-label="删除">'+ICON_CLOSE+'</div>'
         +'</div>';
-    }).join(''):'<div class="empty"><span>EMPTY LOG</span>写下这一天要完成的事吧</div>';
+    }).join(''):'<div class="empty">这一天还没有计划，写下第一件事吧</div>';
 
     var done=list.filter(function(t){return t.done}).length,total=list.length,pct=total?Math.round(done/total*100):0;
-    document.getElementById('taskSummary').textContent='DONE '+done+' / '+total;
+    document.getElementById('taskSummary').textContent='已完成 '+done+' / '+total;
     document.getElementById('taskPct').textContent=pct+'%';
-    updateTickBar(taskTickBar,pct);
+    document.getElementById('taskLineFill').style.width=pct+'%';
     save();
   }
 
@@ -1153,7 +1187,7 @@ html[data-time-theme="night"] .floating-dock{
       vibrate(10);
       card.classList.add('completing');
       var tk=card.querySelector('.tk');
-      if(tk)tk.textContent='✓';
+      if(tk)tk.innerHTML=ICON_CHECK;
       setTimeout(function(){
         storage[key]=tasks(key).map(function(t){
           return t.id===id?{id:t.id,text:t.text,done:true,subject:t.subject||''}:t;
@@ -1307,10 +1341,9 @@ html[data-time-theme="night"] .floating-dock{
   updateTargetUI();tick();updatePrepProgress();render();setInterval(tick,1000);
 
   /* =========================================================================
-     3D Pure-Particle White Rose: Classic High-Centered Cupped Form
-     28 Fibonacci Golden Angle (137.508 deg) Broad Overlapping Petals
-     Near-Zero Twist · 3-Zone High-Cup Silhouette · 33 deg 3/4 Macro View
-     Clean Ivory/Pearl Velvet + Silky Top-Arc Moonlight Highlight
+     3D Pure-Particle White Rose · Bud-to-Bloom Unfolding
+     28 Golden-Angle Obovate Petals · Depth-Sorted Layers · Fresnel Rim
+     Inner/Outer Face Shading · Soft AO · Revolute Margins · Spiral Heart
      ========================================================================= */
   var roseCanvas=document.getElementById('roseCanvas');
   var roseLoading=document.getElementById('roseLoading');
@@ -1318,62 +1351,90 @@ html[data-time-theme="night"] .floating-dock{
 
   function clamp01(v){return Math.max(0,Math.min(1,v))}
   function easeOutCubic(v){return 1-Math.pow(1-clamp01(v),3)}
-  function smoothstep(e0,e1,x){
-    var t=clamp01((x-e0)/(e1-e0));
-    return t*t*(3-2*t);
+  function smoothstep(e0,e1,x){var t=clamp01((x-e0)/(e1-e0));return t*t*(3-2*t)}
+  function mulberry32(seed){
+    return function(){
+      seed|=0;seed=seed+0x6D2B79F5|0;
+      var t=Math.imul(seed^seed>>>15,1|seed);
+      t=t+Math.imul(t^t>>>7,61|t)^t;
+      return((t^t>>>14)>>>0)/4294967296;
+    };
   }
 
   var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var roseStart=performance.now()-(reduced?6500:0),roseLast=performance.now();
+  var roseStart=performance.now()-(reduced?8000:0),roseLast=performance.now();
   var autoRotate=!reduced,drag=false,lx=0,ly=0,tx=.04,ty=-.32,cx=.04,cy=-.32,dist=5.35,tdist=5.35,resume=0;
+  var pulseStart=-1e9;
 
-  var activePtrs={},pinchDist=0;
+  /* Gestures: horizontal drag rotates, vertical swipe scrolls the page (touch),
+     pinch zooms, single tap pauses rotation, double tap replays the bloom */
+  var activePtrs={},pinchDist=0,tapDown=null,lastTapAt=0,tapTimer=null;
+  function ptrCount(){return Object.keys(activePtrs).length}
   function getPinchDist(){
     var ks=Object.keys(activePtrs);
     if(ks.length<2)return 0;
     var a=activePtrs[ks[0]],b=activePtrs[ks[1]];
     return Math.hypot(a.x-b.x,a.y-b.y);
   }
+  function freeTilt(e){return e.pointerType==='mouse'||screenEl.classList.contains('standby')}
   roseCanvas.onpointerdown=function(e){
     activePtrs[e.pointerId]={x:e.clientX,y:e.clientY};
-    roseCanvas.setPointerCapture&&roseCanvas.setPointerCapture(e.pointerId);
+    try{roseCanvas.setPointerCapture&&roseCanvas.setPointerCapture(e.pointerId)}catch(err){}
     resume=performance.now()+2800;
-    if(Object.keys(activePtrs).length===1){drag=true;lx=e.clientX;ly=e.clientY}
-    else{drag=false;pinchDist=getPinchDist()}
+    if(ptrCount()===1){drag=true;lx=e.clientX;ly=e.clientY;tapDown={x:e.clientX,y:e.clientY,t:performance.now()}}
+    else{drag=false;pinchDist=getPinchDist();tapDown=null}
   };
   roseCanvas.onpointermove=function(e){
     if(!activePtrs[e.pointerId])return;
     activePtrs[e.pointerId]={x:e.clientX,y:e.clientY};
-    var count=Object.keys(activePtrs).length;
-    if(count>=2){
+    if(tapDown&&Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y)>7)tapDown=null;
+    if(ptrCount()>=2){
       var d=getPinchDist();
-      if(pinchDist>0&&d>0){
-        tdist=Math.max(3.8,Math.min(8.6,tdist-(d-pinchDist)*0.015));
-      }
+      if(pinchDist>0&&d>0)tdist=Math.max(3.8,Math.min(8.6,tdist-(d-pinchDist)*0.015));
       pinchDist=d;resume=performance.now()+2800;return;
     }
     if(!drag)return;
     ty+=(e.clientX-lx)*.0065;
-    tx=Math.max(-.55,Math.min(.68,tx+(e.clientY-ly)*.005));
+    if(freeTilt(e))tx=Math.max(-.55,Math.min(.68,tx+(e.clientY-ly)*.005));
     lx=e.clientX;ly=e.clientY;resume=performance.now()+2800;
   };
-  roseCanvas.onpointerup=roseCanvas.onpointercancel=function(e){
+  function endPointer(e){
+    var wasTap=!!(tapDown&&e.type==='pointerup'&&ptrCount()===1&&(performance.now()-tapDown.t)<280);
     delete activePtrs[e.pointerId];
     var ks=Object.keys(activePtrs);
     if(ks.length===1){drag=true;lx=activePtrs[ks[0]].x;ly=activePtrs[ks[0]].y;pinchDist=0}
     else if(ks.length===0){drag=false;pinchDist=0}
+    tapDown=null;
+    if(wasTap)handleRoseTap();
+  }
+  roseCanvas.onpointerup=endPointer;
+  roseCanvas.onpointercancel=endPointer;
+  roseCanvas.onwheel=function(e){
+    // Trackpad pinch (ctrlKey) or StandBy zooms; plain wheel keeps scrolling the page
+    if(!e.ctrlKey&&!screenEl.classList.contains('standby'))return;
+    e.preventDefault();
+    tdist=Math.max(3.8,Math.min(8.6,tdist+e.deltaY*.006));
   };
-  roseCanvas.onwheel=function(e){e.preventDefault();tdist=Math.max(3.8,Math.min(8.6,tdist+e.deltaY*.006))};
+  function handleRoseTap(){
+    var now=performance.now();
+    if(now-lastTapAt<320){
+      clearTimeout(tapTimer);lastTapAt=0;
+      roseStart=performance.now();
+      showToast('白玫瑰重新绽放');
+      return;
+    }
+    lastTapAt=now;
+    clearTimeout(tapTimer);
+    tapTimer=setTimeout(function(){
+      autoRotate=!autoRotate;
+      showToast(autoRotate?'继续旋转':'已暂停旋转 · 双击重新绽放');
+    },300);
+  }
 
   celebrateRose=function(){
-    ty+=0.75;
-    roseStart=performance.now()-750;
+    ty+=0.6;
+    pulseStart=performance.now();
   };
-
-  var rotateBtn=document.getElementById('rotateRose');
-  rotateBtn.textContent=autoRotate?'Ⅱ':'▶';
-  rotateBtn.onclick=function(){autoRotate=!autoRotate;rotateBtn.textContent=autoRotate?'Ⅱ':'▶'};
-  document.getElementById('replayRose').onclick=function(){roseStart=performance.now()};
 
   var resizeHandler=function(){};
   function resizeRose(){resizeHandler()}
@@ -1382,42 +1443,43 @@ html[data-time-theme="night"] .floating-dock{
     new ResizeObserver(resizeRose).observe(heroEl);
   }
 
-  /* High-Centered Cupped Rose Petal Equation: Broad Rounded Arc (65-90 deg), Near-Zero Twist, Subtle u>0.85 Lip Curl */
+  /* Petal surface: broad obovate cupped petal, near-zero twist, revolute margins, lip curl (u > 0.85) */
   function evalPetalPoint(P,u,v){
-    // Broad rounded petal width profile: narrow base -> plump wide overlapping shoulders
     var widthProfile=0.30+0.70*Math.pow(Math.sin(u*Math.PI*0.62),0.72);
-    // Near-zero twist (only tiny 0.08-0.14 clasp on innermost heart; 0 on mid/outer to eliminate pinwheel look)
     var ang=P.theta+v*P.halfArc*widthProfile+P.twist*u;
-
-    // Rounded top arc silhouette (gentle heart-arc curvature at shoulders so petals read as lush broad crescents)
     var topArch=1.0-0.15*Math.pow(Math.abs(v),2.35)-0.022*Math.exp(-v*v*18)*P.t;
 
-    // Upward high-cup chalice radial & vertical profile (no umbrella droop!)
     var r=P.rBase+P.openR*Math.pow(u,1.18)+P.belly*Math.sin(u*Math.PI*0.92)-P.inwardTip*Math.pow(u,2.4);
     var y=P.yBase+P.height*Math.sin(u*Math.PI*0.56)*topArch;
 
-    // Spoon-like cup concavity: center rounds smoothly outward while side margins hug inner petals
-    var cupOut=(1-v*v)*P.cup*Math.sin(u*Math.PI*0.88);
-    r+=cupOut;
+    // Spoon-like cup: midrib bows outward while margins hug the inner petals
+    r+=(1-v*v)*P.cup*Math.sin(u*Math.PI*0.88);
 
-    // Subtle natural lip roll ONLY on the topmost 15% (u > 0.85)
+    // Revolute margins: both edges roll gently backward, forming the soft high-centred tip
+    if(P.marginRoll>0){
+      var mr=P.marginRoll*Math.pow(smoothstep(0.5,1.0,Math.abs(v)),2)*smoothstep(0.4,1.0,u);
+      r+=mr;y-=mr*0.28;
+    }
+
+    // Natural lip roll on the topmost 15%
     if(u>0.85){
-      var cu=(u-0.85)/0.15;
-      var cu2=cu*cu;
+      var cu=(u-0.85)/0.15,cu2=cu*cu;
       var lipMask=0.52+0.48*(1-v*v);
       r+=P.lipCurl*cu2*lipMask;
       y-=P.lipCurl*cu2*lipMask*0.38;
     }
 
-    // Ultra-subtle organic micro-wave so petals feel alive without distorting the clean rounded arc
+    // Per-petal lean + ultra-subtle organic micro-wave
+    y+=(P.lean||0)*(r-P.rBase);
     var microWave=Math.sin(v*Math.PI*2.2+P.phase)*0.014*Math.pow(u,2.6)*P.t;
-    r+=microWave;
-    y+=microWave*0.35;
+    r+=microWave;y+=microWave*0.35;
 
+    r=Math.max(r,0.015);
     return[r*Math.cos(ang),y,r*Math.sin(ang)];
   }
 
-  function evalPetalNormal(P,u,v){
+  /* Consistent outward-facing normal (away from the flower axis) for stable lighting */
+  function evalPetalNormal(P,u,v,pt){
     var eps=0.012;
     var u0=Math.max(0,u-eps),u1=Math.min(1,u+eps);
     var v0=Math.max(-1,v-eps),v1=Math.min(1,v+eps);
@@ -1428,78 +1490,78 @@ html[data-time-theme="night"] .floating-dock{
     var nx=duy*dvz-duz*dvy,ny=duz*dvx-dux*dvz,nz=dux*dvy-duy*dvx;
     var len=Math.hypot(nx,ny,nz)||1;
     nx/=len;ny/=len;nz/=len;
-    if(ny<-0.25){nx=-nx;ny=-ny;nz=-nz}
+    var rl=Math.hypot(pt[0],pt[2]);
+    if(rl>1e-4){if(nx*pt[0]+nz*pt[2]<0){nx=-nx;ny=-ny;nz=-nz}}
+    else if(ny<0){nx=-nx;ny=-ny;nz=-nz}
     return[nx,ny,nz];
   }
 
-  /* 3-Zone High-Cupped Rose Architecture (28 Petals, Fibonacci Golden Angle 137.508 deg) */
+  /* Obovate silhouette mask: narrow base, widest near 70%, rounded shoulders + faint heart notch */
+  function insidePetalOutline(u,v){
+    var av=Math.abs(v),u0=0.76,v0=0.42;
+    if(u>u0&&av>v0){
+      var du=(u-u0)/(1-u0),dv=(av-v0)/(1-v0);
+      if(du*du+dv*dv>1)return false;
+    }
+    if(u>1-0.035*Math.exp(-v*v*40))return false;
+    return true;
+  }
+
+  /* 3-zone high-centred cupped architecture with seeded natural irregularity */
   function buildPetalParams(count){
-    var GOLDEN_ANGLE=137.507764*Math.PI/180,arr=[];
+    var GOLDEN_ANGLE=137.507764*Math.PI/180,arr=[],rnd=mulberry32(20270327);
     for(var i=0;i<count;i++){
       var t=i/(count-1);
-      var v1=Math.sin(i*2.39996),v2=Math.cos(i*1.61803);
-      var rBase,openR,height,yBase,halfArc,twist,belly,inwardTip,cup,lipCurl;
-
+      var j1=rnd()*2-1,j2=rnd()*2-1,j3=rnd()*2-1,j4=rnd()*2-1,j5=rnd()*2-1;
+      var P;
       if(i<9){
-        // Zone 1: Inner High-Centered Heart (9 petals) - upright, tall, tightly clasped bud
-        var s=i/8;
-        rBase=0.045+0.195*s;
-        openR=0.06+0.20*s;
-        height=1.10+0.09*Math.sin(s*Math.PI)+v2*0.025;
-        yBase=-0.34-0.08*s;
-        halfArc=0.79-0.07*s; // ~82-90 deg broad embracing arc
-        twist=0.14*(1-s);    // only 0.00-0.14 rad delicate clasp at very center
-        belly=0.10+0.04*s;
-        inwardTip=0.08*(1-s*0.65);
-        cup=0.07;
-        lipCurl=0.02+0.05*s;
+        // Inner spiral heart: upright, tall, tightly clasped; innermost 4 roll into a soft cone
+        var s=i/8,spiral=i<4?(1-i/4):0;
+        P={rBase:0.04+0.20*s,openR:0.05+0.21*s,height:1.10+0.09*Math.sin(s*Math.PI),yBase:-0.34-0.08*s,
+           halfArc:0.79-0.07*s+spiral*0.30,twist:i<4?(0.10+0.06*spiral):0.12*(1-s),belly:0.10+0.04*s,
+           inwardTip:0.08*(1-s*0.65),cup:0.07,lipCurl:0.02+0.05*s,marginRoll:0.02+0.03*s};
       }else if(i<20){
-        // Zone 2: Mid Deep-Cup Petals (11 petals) - lush upward chalice, subtle lip curl at u > 0.85
+        // Mid deep-cup petals
         var s2=(i-9)/10;
-        rBase=0.25+0.16*s2;
-        openR=0.28+0.34*s2+v1*0.025;
-        height=1.18-0.06*s2+v2*0.025;
-        yBase=-0.43-0.06*s2;
-        halfArc=0.72-0.08*s2; // ~73-82 deg broad overlapping petals
-        twist=0.0;            // zero twist for poised symmetry
-        belly=0.13+0.03*s2;
-        inwardTip=0.02*(1-s2);
-        cup=0.11;
-        lipCurl=0.09+0.09*s2;
+        P={rBase:0.25+0.16*s2,openR:0.28+0.34*s2,height:1.18-0.06*s2,yBase:-0.43-0.06*s2,
+           halfArc:0.72-0.08*s2,twist:0,belly:0.13+0.03*s2,inwardTip:0.02*(1-s2),cup:0.11,
+           lipCurl:0.09+0.09*s2,marginRoll:0.08+0.06*s2};
       }else{
-        // Zone 3: Outer Cradling Petals (8 petals) - open 35-55 deg upward cradle, never drooping umbrella
+        // Outer cradling petals (35-55 deg), never drooping
         var s3=(i-20)/Math.max(1,count-21);
-        rBase=0.41+0.10*s3;
-        openR=0.64+0.34*s3+v1*0.03;
-        height=1.08-0.12*s3+v2*0.025;
-        yBase=-0.49-0.04*s3;
-        halfArc=0.64-0.06*s3; // ~66-73 deg generous wide cradling petals
-        twist=0.0;            // zero twist
-        belly=0.12;
-        inwardTip=0.0;
-        cup=0.12;
-        lipCurl=0.18+0.08*s3;
+        P={rBase:0.41+0.10*s3,openR:0.64+0.34*s3,height:1.08-0.12*s3,yBase:-0.49-0.04*s3,
+           halfArc:0.64-0.06*s3,twist:0,belly:0.12,inwardTip:0,cup:0.12,
+           lipCurl:0.18+0.08*s3,marginRoll:0.14+0.05*s3};
       }
-
-      arr.push({
-        t:t,
-        theta:i*GOLDEN_ANGLE,
-        rBase:rBase,
-        openR:openR,
-        height:height,
-        yBase:yBase,
-        halfArc:halfArc,
-        twist:twist,
-        belly:belly,
-        inwardTip:inwardTip,
-        cup:cup,
-        lipCurl:lipCurl,
-        phase:i*1.73+v1*0.4,
-        delay:t*1.28,
-        spin:0.28*(1-t*0.65)
-      });
+      P.height*=1+j1*0.045;
+      P.halfArc*=1+j2*0.055;
+      P.openR*=1+j3*0.06;
+      P.lean=j4*0.05;
+      P.t=t;
+      P.theta=i*GOLDEN_ANGLE+j5*0.05;
+      P.phase=i*1.73+j1*0.4;
+      arr.push(P);
     }
     return arr;
+  }
+
+  /* Closed-bud counterpart of each petal (same u,v), used for the unfolding animation */
+  function budParams(P){
+    var B={},k;
+    for(k in P)B[k]=P[k];
+    var z=P.t;
+    B.rBase=P.rBase*0.5+0.015;
+    B.openR=P.openR*0.16;
+    B.belly=P.belly*0.55;
+    B.cup=P.cup*0.5;
+    B.lipCurl=0;
+    B.marginRoll=P.marginRoll*0.2;
+    B.inwardTip=P.inwardTip*0.6+0.07*z;
+    B.height=P.height*(0.86+0.06*(1-z));
+    B.yBase=P.yBase+0.04*z;
+    B.halfArc=P.halfArc*1.06;
+    B.lean=0;
+    return B;
   }
 
   function initThreeRose(){
@@ -1516,12 +1578,11 @@ html[data-time-theme="night"] .floating-dock{
     renderer.toneMappingExposure=1.02;
 
     var scene=new THREE.Scene();
-    // Classic 28 deg macro telephoto FOV at ~33 deg 3/4 side-elevated angle
     var camera=new THREE.PerspectiveCamera(28,1,.1,60);
-    camera.position.set(0,3.25,dist);
+    camera.position.set(0,3.30,dist);
 
     var rose=new THREE.Group();
-    rose.position.set(0,.16,0);
+    rose.position.set(0,.18,0);
     scene.add(rose);
 
     function halton(idx,base){
@@ -1530,164 +1591,207 @@ html[data-time-theme="night"] .floating-dock{
       return r;
     }
 
-    /* 28 Broad Overlapping Petals · Quasi-Random Halton Velvet + Silky Top-Arc Moonlight (~20,700 pts) */
+    // Adaptive density: lighter on low-end phones, full detail elsewhere
+    var lowEnd=((navigator.hardwareConcurrency||8)<=4)||(navigator.deviceMemory&&navigator.deviceMemory<=3);
+    var quality=lowEnd?0.62:1.0;
+
     var PETAL_COUNT=28;
     var petalList=buildPetalParams(PETAL_COUNT);
-    var positions=[],normals=[],metas=[],styles=[];
+    var prnd=mulberry32(7);
+    var positions=[],budPos=[],normals=[],budNormals=[],metas=[],styles=[];
 
-    function pushParticle(P,u,v,size,alpha,kind){
-      var pt=evalPetalPoint(P,u,v);
-      var nm=evalPetalNormal(P,u,v);
-      positions.push(pt[0],pt[1],pt[2]);
-      normals.push(nm[0],nm[1],nm[2]);
-      metas.push(P.delay,P.spin,P.t,u);
-      styles.push(size,alpha,Math.random()*6.28318,kind);
+    function pushParticle(P,B,u,v,size,alpha,kind){
+      var po=evalPetalPoint(P,u,v),no=evalPetalNormal(P,u,v,po);
+      var pb=evalPetalPoint(B,u,v),nb=evalPetalNormal(B,u,v,pb);
+      var th=(prnd()-0.5)*0.01; // ±0.005 velvet thickness along the normal
+      positions.push(po[0]+no[0]*th,po[1]+no[1]*th,po[2]+no[2]*th);
+      budPos.push(pb[0]+nb[0]*th,pb[1]+nb[1]*th,pb[2]+nb[2]*th);
+      normals.push(no[0],no[1],no[2]);
+      budNormals.push(nb[0],nb[1],nb[2]);
+      // appear: heart first (inside-out); unfold: outer petals first (botanically correct)
+      metas.push(P.t*0.75,0.85+(1-P.t)*1.05,P.t,u);
+      styles.push(size,alpha,prnd()*6.28318,kind);
     }
 
     for(var i=0;i<PETAL_COUNT;i++){
-      var P=petalList[i];
-      var budget=Math.round(520+440*Math.pow(P.t,0.82));
+      var P=petalList[i],B=budParams(P);
+      var budget=Math.round((520+440*Math.pow(P.t,0.82))*quality);
       var nMist=Math.round(budget*0.72);
-      var nLipGlow=Math.round(budget*0.23);
-      var nSparkle=Math.max(4,budget-nMist-nLipGlow);
+      var nLip=Math.round(budget*0.23);
+      var nSparkle=Math.max(3,budget-nMist-nLip);
+      var shiftU=prnd(),shiftV=prnd(),hIdx=17;
 
-      var shiftU=Math.random(),shiftV=Math.random();
+      var nextUV=function(uMin,uPow,jU,jV,vSpan){
+        for(var tries=0;tries<48;tries++){
+          var hu=(halton(hIdx,2)+shiftU)%1,hv=(halton(hIdx,3)+shiftV)%1;hIdx++;
+          var uu=clamp01(uMin+(1-uMin)*Math.pow(hu,uPow)+(prnd()-0.5)*jU);
+          var vv=Math.max(-1,Math.min(1,(hv*2-1)*vSpan+(prnd()-0.5)*jV));
+          if(insidePetalOutline(uu,vv))return[uu,vv];
+        }
+        return[uMin+(1-uMin)*0.5,0];
+      };
 
-      // a) 72% Fine Clean Velvet Mist: uniform Halton surface coverage, smoothly denser toward top arc
+      // a) 72% fine clean velvet mist
       for(var m=0;m<nMist;m++){
-        var hu=(halton(m+17,2)+shiftU)%1;
-        var hv=(halton(m+17,3)+shiftV)%1;
-        var u=clamp01(0.08+0.92*Math.pow(hu,0.58)+(Math.random()-0.5)*0.026);
-        var vSigned=hv*2-1;
-        var v=Math.max(-1,Math.min(1,vSigned+(Math.random()-0.5)*0.032));
-        var rootFade=smoothstep(0.08,0.42,u);
-        var topArc=smoothstep(0.72,1.0,u);
-        var sideSoft=1.0-0.25*Math.pow(Math.abs(v),2.6);
-        var size=0.92+Math.random()*0.58+topArc*0.18;
-        var alpha=(0.052+0.072*topArc)*rootFade*sideSoft;
-        pushParticle(P,u,v,size,alpha,0.0);
+        var a=nextUV(0.08,0.58,0.026,0.032,1.0);
+        var rootFade=smoothstep(0.08,0.42,a[0]);
+        var topArc=smoothstep(0.72,1.0,a[0]);
+        var sideSoft=1.0-0.25*Math.pow(Math.abs(a[1]),2.6);
+        pushParticle(P,B,a[0],a[1],0.92+prnd()*0.58+topArc*0.18,(0.052+0.068*topArc)*rootFade*sideSoft,0.0);
       }
-
-      // b) 23% Silky Top-Arc Moonlight Glow: fine particles concentrated smoothly across upper rounded lip
-      for(var s=0;s<nLipGlow;s++){
-        var suRaw=(halton(s+nMist+53,2)+shiftU*1.37)%1;
-        var svRaw=(halton(s+nMist+53,3)+shiftV*1.71)%1;
-        // Smooth concentration in upper 30% rounded crescent lip (not a 1px hard line)
-        var su=clamp01(0.62+0.38*Math.pow(suRaw,0.44)+(Math.random()-0.5)*0.022);
-        var sv=Math.max(-0.99,Math.min(0.99,(svRaw*2-1)+(Math.random()-0.5)*0.03));
-        var arcBoost=smoothstep(0.74,1.0,su);
-        var shoulderSoft=1.0-0.32*Math.pow(Math.abs(sv),2.8);
-        var sSize=0.46+Math.random()*0.32;
-        var sAlpha=(0.14+0.30*arcBoost)*shoulderSoft;
-        pushParticle(P,su,sv,sSize,sAlpha,1.0);
+      // b) 23% silky top-arc moonlight glow
+      for(var s=0;s<nLip;s++){
+        var b=nextUV(0.62,0.44,0.022,0.03,0.99);
+        var arcBoost=smoothstep(0.74,1.0,b[0]);
+        var shoulderSoft=1.0-0.32*Math.pow(Math.abs(b[1]),2.8);
+        pushParticle(P,B,b[0],b[1],0.46+prnd()*0.32,(0.13+0.26*arcBoost)*shoulderSoft,1.0);
       }
-
-      // c) 5% Crystalline Lip Sparkles: delicate clear glints along curled upper lip
+      // c) 5% crystalline lip sparkles
       for(var k=0;k<nSparkle;k++){
-        var kuRaw=(halton(k+911,2)+shiftU*2.13)%1;
-        var kvRaw=(halton(k+911,3)+shiftV*2.41)%1;
-        var ku=clamp01(0.84+0.16*Math.pow(kuRaw,0.65)+(Math.random()-0.5)*0.018);
-        var kv=Math.max(-0.92,Math.min(0.92,(kvRaw*2-1)+(Math.random()-0.5)*0.035));
-        var kSize=0.40+Math.random()*0.28;
-        var kAlpha=0.52+0.26*P.t;
-        pushParticle(P,ku,kv,kSize,kAlpha,2.0);
+        var c=nextUV(0.84,0.65,0.018,0.035,0.92);
+        pushParticle(P,B,c[0],c[1],0.40+prnd()*0.28,0.50+0.26*P.t,2.0);
       }
     }
 
     var roseGeo=new THREE.BufferGeometry();
     roseGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    roseGeo.setAttribute('aBud',new THREE.Float32BufferAttribute(budPos,3));
     roseGeo.setAttribute('aNormal',new THREE.Float32BufferAttribute(normals,3));
+    roseGeo.setAttribute('aBudNormal',new THREE.Float32BufferAttribute(budNormals,3));
     roseGeo.setAttribute('aMeta',new THREE.Float32BufferAttribute(metas,4));
     roseGeo.setAttribute('aStyle',new THREE.Float32BufferAttribute(styles,4));
 
+    /* Back-to-front depth sorting (O(n) bucket sort) so front petals always overlay back petals */
+    var PCOUNT=positions.length/3;
+    var sortIdx=new Uint32Array(PCOUNT);
+    for(var si=0;si<PCOUNT;si++)sortIdx[si]=si;
+    var sortPos=new Float32Array(positions);
+    var sortKeys=new Float32Array(PCOUNT);
+    var BUCKETS=2048,bucketCounts=new Uint32Array(BUCKETS),bucketOf=new Uint16Array(PCOUNT);
+    roseGeo.setIndex(new THREE.BufferAttribute(sortIdx,1));
+    var camLocal=new THREE.Vector3(),sortDir=new THREE.Vector3(),lastSortDir=new THREE.Vector3(),lastSortAt=-1e9;
+    function depthSort(now,force){
+      rose.updateMatrixWorld(true);
+      camLocal.copy(camera.position);
+      rose.worldToLocal(camLocal);
+      sortDir.copy(camLocal).normalize();
+      if(!force&&(now-lastSortAt<110||sortDir.dot(lastSortDir)>0.9985))return;
+      lastSortDir.copy(sortDir);lastSortAt=now;
+      var ex=camLocal.x,ey=camLocal.y,ez=camLocal.z,minK=Infinity,maxK=-Infinity,i3,dx,dy,dz,kv,n;
+      for(n=0;n<PCOUNT;n++){
+        i3=n*3;dx=sortPos[i3]-ex;dy=sortPos[i3+1]-ey;dz=sortPos[i3+2]-ez;
+        kv=dx*dx+dy*dy+dz*dz;sortKeys[n]=kv;
+        if(kv<minK)minK=kv;if(kv>maxK)maxK=kv;
+      }
+      var inv=(BUCKETS-1)/Math.max(1e-6,maxK-minK);
+      bucketCounts.fill(0);
+      for(n=0;n<PCOUNT;n++){var bk=((maxK-sortKeys[n])*inv)|0;bucketOf[n]=bk;bucketCounts[bk]++}
+      var sum=0;
+      for(n=0;n<BUCKETS;n++){var cnt=bucketCounts[n];bucketCounts[n]=sum;sum+=cnt}
+      for(n=0;n<PCOUNT;n++){sortIdx[bucketCounts[bucketOf[n]]++]=n}
+      roseGeo.index.needsUpdate=true;
+    }
+
     var roseVert=[
+      'attribute vec3 aBud;',
       'attribute vec3 aNormal;',
+      'attribute vec3 aBudNormal;',
       'attribute vec4 aMeta;',
       'attribute vec4 aStyle;',
       'uniform float uBloomTime;',
       'uniform float uTime;',
       'uniform float uPixelRatio;',
       'uniform float uFocusDist;',
-      'varying vec3 vWorldNormal;',
+      'uniform float uPulse;',
       'varying float vLayerT;',
       'varying float vU;',
       'varying float vAlpha;',
       'varying float vBlur;',
       'varying float vKind;',
       'varying float vTwinkle;',
+      'varying float vFacing;',
+      'varying float vFres;',
+      'varying float vAO;',
+      'varying float vLit;',
       'void main(){',
-      '  float delay=aMeta.x;',
-      '  float spin=aMeta.y;',
-      '  float layerT=aMeta.z;',
-      '  float uCoord=aMeta.w;',
-      '  float raw=clamp((uBloomTime-delay)/1.85,0.0,1.0);',
-      '  float e=1.0-pow(1.0-raw,3.0);',
-      '  float s=0.10+0.90*e;',
-      '  float ang=(1.0-e)*spin;',
-      '  float ca=cos(ang),sa=sin(ang);',
-      '  vec3 p=position*s;',
-      '  p=vec3(p.x*ca-p.z*sa, p.y-0.08*(1.0-e), p.x*sa+p.z*ca);',
+      '  float appear=smoothstep(aMeta.x,aMeta.x+0.55,uBloomTime);',
+      '  float o=clamp((uBloomTime-aMeta.y)/2.3,0.0,1.0);',
+      '  o=o*o*(3.0-2.0*o);',
+      '  float openK=o+0.014*sin(uTime*0.55+aMeta.z*2.6)*o+uPulse*0.05;',
+      '  vec3 p=mix(aBud,position,openK);',
+      '  vec3 n=normalize(mix(aBudNormal,aNormal,clamp(openK,0.0,1.0)));',
+      '  p*=0.90+0.10*appear;',
+      '  p.y-=0.06*(1.0-appear);',
       '  float phase=aStyle.z;',
-      '  float drift=0.0034*uCoord;',
+      '  float drift=0.0030*aMeta.w;',
       '  p.x+=sin(uTime*0.55+phase)*drift;',
       '  p.y+=cos(uTime*0.48+phase*1.13)*drift;',
-      '  vec3 nRot=vec3(aNormal.x*ca-aNormal.z*sa, aNormal.y, aNormal.x*sa+aNormal.z*ca);',
-      '  vWorldNormal=normalize(mat3(modelMatrix)*nRot);',
-      '  vec4 mv=modelViewMatrix*vec4(p,1.0);',
+      '  vec4 wp=modelMatrix*vec4(p,1.0);',
+      '  vec3 N=normalize(mat3(modelMatrix)*n);',
+      '  vec3 V=normalize(cameraPosition-wp.xyz);',
+      '  float facing=dot(N,V);',
+      '  vFacing=facing;',
+      '  vFres=pow(1.0-abs(facing),2.0);',
+      '  vec3 Nv=facing<0.0?-N:N;',
+      '  vec3 L=normalize(vec3(0.35,0.86,0.38));',
+      '  vLit=clamp(dot(Nv,L)*0.44+0.62,0.0,1.0);',
+      '  vAO=mix(0.62,1.0,smoothstep(0.02,0.55,aMeta.w))*mix(0.86,1.0,smoothstep(0.0,0.5,aMeta.z));',
+      '  vec4 mv=viewMatrix*wp;',
       '  gl_Position=projectionMatrix*mv;',
       '  float viewDist=-mv.z;',
       '  float coc=clamp(abs(viewDist-uFocusDist)/1.75,0.0,1.0);',
       '  vBlur=coc;',
-      '  float sizeBoost=1.0+coc*0.65;',
-      '  gl_PointSize=aStyle.x*sizeBoost*uPixelRatio*(22.0/max(1.0,viewDist));',
-      '  vLayerT=layerT;',
-      '  vU=uCoord;',
+      '  gl_PointSize=aStyle.x*(1.0+coc*0.65)*uPixelRatio*(22.0/max(1.0,viewDist));',
+      '  vLayerT=aMeta.z;',
+      '  vU=aMeta.w;',
       '  vKind=aStyle.w;',
-      '  float vis=smoothstep(0.0,0.22,raw);',
-      '  vAlpha=aStyle.y*vis;',
+      '  vAlpha=aStyle.y*appear;',
       '  vTwinkle=aStyle.w>1.5?(0.45+0.55*sin(uTime*0.62+phase)):(0.94+0.06*sin(uTime*0.80+phase));',
       '}'
     ].join('\n');
 
     var roseFrag=[
-      'varying vec3 vWorldNormal;',
+      'uniform float uPulse;',
       'varying float vLayerT;',
       'varying float vU;',
       'varying float vAlpha;',
       'varying float vBlur;',
       'varying float vKind;',
       'varying float vTwinkle;',
+      'varying float vFacing;',
+      'varying float vFres;',
+      'varying float vAO;',
+      'varying float vLit;',
       'void main(){',
       '  if(vAlpha<=0.002) discard;',
       '  vec2 uv=gl_PointCoord-vec2(0.5);',
       '  float d=length(uv);',
       '  if(d>0.5) discard;',
-      '  // Soft Gaussian feathered glow spot',
       '  float k=mix(8.2,5.2,vBlur);',
       '  float edgeCut=exp(-0.25*k);',
       '  float spot=max(0.0,(exp(-d*d*k)-edgeCut)/(1.0-edgeCut));',
-      '  // Clean luminous top-side lighting (never muddy or dark)',
-      '  vec3 N=normalize(vWorldNormal);',
-      '  vec3 L=normalize(vec3(0.35,0.86,0.38));',
-      '  float lit=clamp(dot(N,L)*0.44+0.62,0.0,1.0);',
-      '  // Pure luminous palette: Ivory (#faf7f0), Pearl (#f6f4ef), Moonlight Lip, Champagne Heart (#ecd09b), Clean Pale Silver-Blue Shadow',
       '  vec3 ivory=vec3(0.980,0.969,0.941);',
       '  vec3 pearl=vec3(0.965,0.957,0.937);',
       '  vec3 moonlight=vec3(0.972,0.982,1.000);',
       '  vec3 champagne=vec3(0.925,0.816,0.608);',
       '  vec3 cleanShadow=vec3(0.682,0.733,0.816);',
-      '  vec3 baseTone=mix(ivory,pearl,smoothstep(0.25,0.90,vLayerT));',
-      '  // Gentle warm champagne glow nestled deep inside the high bud heart',
+      '  vec3 tone=mix(ivory,pearl,smoothstep(0.25,0.90,vLayerT));',
       '  float heartMask=(1.0-smoothstep(0.0,0.40,vLayerT))*(1.0-smoothstep(0.30,0.95,vU)*0.55);',
-      '  baseTone=mix(baseTone,champagne,heartMask*0.64);',
-      '  // Smooth silky moonlight highlight along each broad petal top arc',
-      '  float topLip=smoothstep(0.78,1.0,vU);',
-      '  vec3 litTone=mix(baseTone,moonlight,topLip*0.62);',
-      '  vec3 col=mix(cleanShadow,litTone,smoothstep(0.05,0.85,lit+topLip*0.26));',
+      '  tone=mix(tone,champagne,heartMask*0.64);',
+      '  float eye=(1.0-smoothstep(0.0,0.16,vLayerT))*(1.0-smoothstep(0.15,0.75,vU));',
+      '  tone=mix(tone,champagne*0.82,eye*0.45);',
+      '  float inner=1.0-smoothstep(-0.35,0.05,vFacing);',
+      '  tone=mix(tone,mix(tone,cleanShadow,0.35),inner);',
+      '  float topLip=smoothstep(0.80,1.0,vU);',
+      '  vec3 litTone=mix(tone,moonlight,topLip*0.45);',
+      '  vec3 col=mix(cleanShadow,litTone,smoothstep(0.05,0.85,vLit+topLip*0.2));',
+      '  col=mix(cleanShadow,col,vAO);',
+      '  col=mix(col,moonlight,vFres*0.5);',
       '  if(vKind>1.5) col=mix(moonlight,champagne,0.16);',
+      '  col*=1.0+uPulse*0.18;',
       '  float dofFade=1.0-vBlur*0.32;',
-      '  float alpha=spot*vAlpha*vTwinkle*dofFade;',
-      '  gl_FragColor=vec4(col,alpha);',
+      '  float alpha=spot*vAlpha*vTwinkle*dofFade*(0.78+0.55*vFres)*mix(0.82,1.0,vAO);',
+      '  gl_FragColor=vec4(col,min(alpha,0.92));',
       '}'
     ].join('\n');
 
@@ -1696,7 +1800,8 @@ html[data-time-theme="night"] .floating-dock{
         uBloomTime:{value:0},
         uTime:{value:0},
         uPixelRatio:{value:Math.min(window.devicePixelRatio||1,2)},
-        uFocusDist:{value:6.2}
+        uFocusDist:{value:6.2},
+        uPulse:{value:0}
       },
       vertexShader:roseVert,
       fragmentShader:roseFrag,
@@ -1706,9 +1811,10 @@ html[data-time-theme="night"] .floating-dock{
       blending:THREE.NormalBlending
     });
     var rosePoints=new THREE.Points(roseGeo,roseMat);
+    rosePoints.frustumCulled=false;
     rose.add(rosePoints);
 
-    /* Sparse Distant Warm-Gold Background Micro-Dust */
+    /* Sparse distant warm-gold background micro-dust */
     var bgPos=[],bgSizes=[],bgPhases=[];
     for(var bd=0;bd<55;bd++){
       var ba=Math.random()*Math.PI*2,br=2.0+Math.random()*2.6;
@@ -1772,13 +1878,17 @@ html[data-time-theme="night"] .floating-dock{
         var isSB=screenEl.classList.contains('standby')||window.matchMedia('(orientation:landscape) and (max-height:540px)').matches;
         rose.position.y=isSB?-.06:.18;
         rose.rotation.set(cx,cy,-.02);
-        // Classic 33 deg 3/4 side-elevated macro framing showing high-cupped profile + layered white arcs
         camera.position.set(0,isSB?2.85:3.30,dist);
         camera.lookAt(0,isSB?.10:.14,0);
+        depthSort(now,false);
+
+        var pe=(now-pulseStart)/1000;
+        var pulse=(pe>=0&&pe<2.4)?Math.sin(Math.min(1,pe/0.45)*Math.PI*0.5)*Math.exp(-pe*1.5):0;
 
         roseMat.uniforms.uBloomTime.value=t;
         roseMat.uniforms.uTime.value=now*0.001;
         roseMat.uniforms.uFocusDist.value=camera.position.length();
+        roseMat.uniforms.uPulse.value=pulse;
 
         bgMat.uniforms.uTime.value=now*0.001;
         bgMat.uniforms.uOpacity.value=0.14*clamp01((t-1.4)/2.2);
@@ -1788,6 +1898,7 @@ html[data-time-theme="night"] .floating-dock{
         roseLoading.classList.add('hide');
         requestAnimationFrame(animate);
       }catch(err){
+        console.error(err);
         initCanvas2DRose();
       }
     }
@@ -1795,19 +1906,21 @@ html[data-time-theme="night"] .floating-dock{
     return true;
   }
 
-  /* Offline / No-WebGL Canvas 2D Pure-Particle Fallback */
+  /* Offline / No-WebGL Canvas 2D pure-particle fallback */
   function initCanvas2DRose(){
     var ctx=roseCanvas.getContext('2d');
-    if(!ctx){roseLoading.textContent='STATIC MODE';return}
-    var petalList=buildPetalParams(28),pts=[];
+    if(!ctx){roseLoading.textContent='白玫瑰静态模式';return}
+    var petalList=buildPetalParams(28),pts=[],frnd=mulberry32(11);
     for(var i=0;i<petalList.length;i++){
       var P=petalList[i];
-      for(var j=0;j<32;j++){
-        var isLip=j<16;
-        var u=isLip?(0.84+Math.random()*0.16):(0.25+Math.random()*0.72);
-        var v=isLip?(-1+(j/15)*2):(Math.random()*2-1);
+      for(var j=0;j<34;j++){
+        var isLip=j<16,u,v;
+        do{
+          u=isLip?(0.84+frnd()*0.16):(0.25+frnd()*0.72);
+          v=frnd()*2-1;
+        }while(!insidePetalOutline(u,v));
         var pt=evalPetalPoint(P,u,v);
-        pts.push({x:pt[0],y:pt[1],z:pt[2],a:isLip?0.56:0.18,r:isLip?1.1:0.75,delay:P.delay,t:P.t});
+        pts.push({x:pt[0],y:pt[1],z:pt[2],a:isLip?0.56:0.18,r:isLip?1.1:0.75,delay:P.t*0.9,t:P.t});
       }
     }
     var cw=300,ch=300,dpr=1;
